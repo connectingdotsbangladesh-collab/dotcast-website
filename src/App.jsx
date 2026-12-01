@@ -4,27 +4,32 @@ import {
   Pause,
   Search,
   ExternalLink,
-  Sparkles,
   BookOpen,
-  Send,
-  CheckCircle2,
   Mic,
   Video,
   Radio,
-  Headphones,
   Globe,
   ArrowUpRight,
   Clock,
   Eye,
   X,
+  ChevronLeft,
+  ChevronRight,
+  TrendingUp,
+  Award,
+  Flame,
+  Layers,
+  CheckCircle2,
+  Send,
 } from 'lucide-react';
 import Navbar, { DotcastLogo } from './components/Navbar';
 import DotCanvas from './components/DotCanvas';
 import EpisodeModal from './components/EpisodeModal';
+import ResearchAgent from './components/ResearchAgent';
+import CommunityWall from './components/CommunityWall';
 import {
   EPISODES,
   CLIPS,
-  JOURNAL_POSTS,
   PLAYBOOKS,
   CATEGORIES,
   TRANSLATIONS,
@@ -32,30 +37,136 @@ import {
   YOUTUBE_CHANNEL_URL,
 } from './data/episodes';
 
+const CHART_DATA = {
+  Weekly: {
+    total: '46.4h',
+    trend: '+12% vs last week',
+    bars: [
+      { label: 'Mon', val: 45 },
+      { label: 'Tue', val: 72 },
+      { label: 'Wed', val: 58 },
+      { label: 'Thu', val: 92 },
+      { label: 'Fri', val: 68 },
+      { label: 'Sat', val: 85 },
+      { label: 'Sun', val: 60 },
+    ],
+  },
+  Monthly: {
+    total: '185h',
+    trend: '+18% vs last month',
+    bars: [
+      { label: 'Wk 1', val: 62 },
+      { label: 'Wk 2', val: 78 },
+      { label: 'Wk 3', val: 84 },
+      { label: 'Wk 4', val: 95 },
+    ],
+  },
+  Yearly: {
+    total: '2,220h',
+    trend: '+34% YoY studio output',
+    bars: [
+      { label: 'Q1', val: 48 },
+      { label: 'Q2', val: 66 },
+      { label: 'Q3', val: 82 },
+      { label: 'Q4', val: 96 },
+    ],
+  },
+};
+
+const JOURNEY_MILESTONES = [
+  {
+    year: 'PHASE 01',
+    title: 'The Unfiltered Idea',
+    desc: 'Born from a frustration with surface-level talk shows—deciding to build a long-form space for real builders.',
+  },
+  {
+    year: 'PHASE 02',
+    title: 'Building the Studio',
+    desc: 'Multi-camera 4K lighting, broadcast mics, and a dedicated production workflow engineered for high-retention video.',
+  },
+  {
+    year: 'PHASE 03',
+    title: 'First Episodes Drop',
+    desc: 'Launching on YouTube (@Dotcast-b1x) and Facebook Video with raw conversations on ethics, AI, and startups.',
+  },
+  {
+    year: 'PHASE 04',
+    title: 'Shorts & Playbooks',
+    desc: 'Turning every 45-minute episode into 60-second viral clips and actionable PDF playbooks for young builders.',
+  },
+  {
+    year: '2026+',
+    title: 'The Movement',
+    desc: 'Scaling into Bangladesh’s go-to digital library for high-agency thinking, founder stories, and mindset shifts.',
+  },
+];
+
+const ORIGIN_CHAPTERS = [
+  {
+    id: '01',
+    railTitle: 'The Spark',
+    badge: '• CHAPTER 01',
+    headline: 'Tired of generic advice that doesn’t work in reality.',
+    copy: 'Every feed was flooded with 15-second motivational clips—zero context, zero numbers, zero honesty. We wanted a studio where founders and thinkers actually unpack how things are built from scratch.',
+    kpi: '0%',
+    kpiLabel: 'SCRIPTED PR ANSWERS',
+  },
+  {
+    id: '02',
+    railTitle: 'The Studio',
+    badge: '• CHAPTER 02',
+    headline: 'Two mics, multi-cam 4K, and unasked questions.',
+    copy: 'Instead of rushing guests through 5-minute interviews, dotcast gives every conversation 45+ minutes to breathe—digging into unit economics, failures, and personal turning points.',
+    kpi: '45m+',
+    kpiLabel: 'AVERAGE DEEP-DIVE',
+  },
+  {
+    id: '03',
+    railTitle: 'The Mission',
+    badge: '• CHAPTER 03',
+    headline: 'Turning every conversation into a playbook.',
+    copy: 'Watching a great podcast should change how you act on Monday morning. That is why every dotcast episode ships with structured takeaways, chapters, and practical guides.',
+    kpi: '100%',
+    kpiLabel: 'ACTION-FIRST ARCHIVE',
+  },
+];
+
 export default function App() {
   const [lang, setLang] = useState('en');
   const t = TRANSLATIONS[lang];
 
+  // Hero carousel & hover
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [hoveredGuest, setHoveredGuest] = useState(null);
+
+  // Interactive Chart timeframe
+  const [timeframe, setTimeframe] = useState('Weekly');
+
+  // Journey timeline offset
+  const [journeyIdx, setJourneyIdx] = useState(0);
+
+  // Origin story active chapter
+  const [originStep, setOriginStep] = useState(0);
+
+  // Episode Vault
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedEpisode, setSelectedEpisode] = useState(null);
   const [playingEpisode, setPlayingEpisode] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Playbook & Journal preview state
+  // Playbook modal
   const [activePlaybook, setActivePlaybook] = useState(null);
-  const [activeJournal, setActiveJournal] = useState(null);
 
-  // Guest / Sponsor form state
+  // Collaborate form
   const [formTab, setFormTab] = useState('guest');
   const [formData, setFormData] = useState({ name: '', target: '', reason: '' });
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  // Newsletter state
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const featuredEpisode = EPISODES.find((ep) => ep.featured) || EPISODES[0];
+  const featuredSlides = [
+    EPISODES.slice(0, 3),
+    EPISODES.slice(3, 6),
+  ];
 
   const filteredEpisodes = useMemo(() => {
     return EPISODES.filter((ep) => {
@@ -89,492 +200,604 @@ export default function App() {
     setTimeout(() => setFormSubmitted(false), 5000);
   };
 
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!email) return;
-    setSubscribed(true);
-    setEmail('');
-  };
-
-  const marqueeTopics = [
-    'Business & Strategy',
-    'Youth Empowerment',
-    'Ethical Branding',
-    'Creator Economy',
-    'Tech & AI',
-    'Founder Playbooks',
-    'High-Agency Mindset',
-    'dotcast Originals',
-  ];
+  const currentChart = CHART_DATA[timeframe];
 
   return (
-    <div style={{ minHeight: '100vh', position: 'relative' }}>
-      <Navbar lang={lang} setLang={setLang} t={t} />
+    <div style={{ minHeight: '100vh', position: 'relative', background: '#050505' }}>
+      {/* Fixed 3D Cosmic Starfield & Polyhedra Canvas */}
+      <DotCanvas />
 
-      {/* HERO SECTION */}
-      <section style={{ position: 'relative', overflow: 'hidden', padding: '72px 0 84px' }}>
-        <DotCanvas />
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <Navbar lang={lang} setLang={setLang} t={t} />
 
-        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="hero-grid">
-            {/* Left Copy */}
-            <div>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '7px 14px',
-                  borderRadius: 999,
-                  background: 'rgba(163, 230, 53, 0.1)',
-                  border: '1px solid rgba(163, 230, 53, 0.28)',
-                  color: '#A3E635',
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  marginBottom: 22,
-                }}
-              >
-                <span className="live-dot" />
-                {t.hero.badge}
-              </div>
+        {/* 1. HERO SECTION (Transparent over 3D Starfield, rajshamani.org editorial style) */}
+        <section
+          style={{
+            minHeight: '88vh',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            textAlign: 'center',
+            padding: '72px 24px 64px',
+            position: 'relative',
+          }}
+        >
+          <div style={{ maxWidth: 920, margin: '0 auto' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 10,
+                marginBottom: 22,
+              }}
+            >
+              <span className="live-dot" />
+              <span className="eyebrow">
+                {lang === 'bn' ? 'বাংলাদেশের নেক্সট ওয়েভ পডকাস্ট' : 'UNFILTERED CONVERSATIONS • DHAKA'}
+              </span>
+            </div>
 
-              <h1
-                style={{
-                  fontSize: 'clamp(2.25rem, 4.6vw, 3.65rem)',
-                  lineHeight: 1.12,
-                  fontWeight: 700,
-                  marginBottom: 20,
-                  color: '#FFFFFF',
-                }}
-              >
-                {t.hero.titleStart}
-                <span
-                  style={{
-                    color: '#A3E635',
-                    textShadow: '0 0 32px rgba(163, 230, 53, 0.25)',
-                  }}
-                >
-                  {t.hero.titleHighlight}
+            <h1
+              className="display-font"
+              style={{
+                fontSize: 'clamp(2.7rem, 6.4vw, 5.2rem)',
+                fontWeight: 800,
+                lineHeight: 1.06,
+                letterSpacing: '-0.04em',
+                marginBottom: 22,
+                color: '#FFFFFF',
+              }}
+            >
+              {lang === 'bn' ? 'আইডিয়া ও গ্রোথের ' : 'Figuring Out Ideas,'}
+              <br />
+              <span className="text-gradient-lime">
+                {lang === 'bn' ? 'খোলামেলা আলোচনা।' : 'Together.'}
+              </span>
+            </h1>
+
+            <p
+              style={{
+                color: '#9CA3AF',
+                fontSize: 'clamp(1rem, 1.4vw, 1.15rem)',
+                maxWidth: 620,
+                margin: '0 auto 32px',
+                lineHeight: 1.65,
+              }}
+            >
+              {t.hero.subtitle}
+            </p>
+
+            {/* Primary CTAs */}
+            <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 48 }}>
+              <button onClick={() => setSelectedEpisode(EPISODES[0])} className="btn-lime">
+                <Play size={16} fill="#050505" />
+                {t.hero.ctaPrimary}
+              </button>
+              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="btn-outline">
+                <Video size={16} color="#A3E635" />
+                YouTube (@Dotcast-b1x)
+              </a>
+              <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noreferrer" className="btn-outline">
+                <Globe size={16} />
+                Facebook Video
+              </a>
+            </div>
+
+            {/* Interactive Studio Lineup Carousel (rajshamani.org Hero Guest Showcase) */}
+            <div
+              className="lux-card"
+              style={{
+                padding: '22px 24px',
+                maxWidth: 880,
+                margin: '0 auto 36px',
+                position: 'relative',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                <span className="eyebrow" style={{ fontSize: '0.7rem' }}>
+                  STUDIO LINEUP • SLIDE {heroSlide + 1} / 2
                 </span>
-                {t.hero.titleEnd}
-              </h1>
-
-              <p
-                style={{
-                  color: '#CBD5E1',
-                  fontSize: '1.08rem',
-                  lineHeight: 1.65,
-                  maxWidth: 580,
-                  marginBottom: 30,
-                }}
-              >
-                {t.hero.subtitle}
-              </p>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 36 }}>
-                <button onClick={() => setSelectedEpisode(featuredEpisode)} className="btn-lime">
-                  <Play size={17} fill="#001830" />
-                  {t.hero.ctaPrimary}
-                </button>
-                <a
-                  href={YOUTUBE_CHANNEL_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-outline"
-                >
-                  <Video size={17} />
-                  {t.hero.ctaSecondary}
-                </a>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    onClick={() => setHeroSlide((s) => (s === 0 ? 1 : 0))}
+                    aria-label="Previous lineup"
+                    style={circleBtnStyle}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    onClick={() => setHeroSlide((s) => (s === 1 ? 0 : 1))}
+                    aria-label="Next lineup"
+                    style={circleBtnStyle}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
               </div>
 
-              {/* Platform Strip */}
-              <div>
-                <div
-                  style={{
-                    fontSize: '0.78rem',
-                    color: '#94A3B8',
-                    fontWeight: 600,
-                    marginBottom: 12,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                  }}
-                >
-                  {t.hero.listenOn}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                  {[
-                    { name: 'Facebook Video', icon: Globe, href: FACEBOOK_PAGE_URL, primary: true },
-                    { name: 'YouTube', icon: Video, href: YOUTUBE_CHANNEL_URL, primary: true },
-                    { name: 'Spotify', icon: Radio, href: '#episodes' },
-                    { name: 'Apple Podcasts', icon: Headphones, href: '#episodes' },
-                  ].map((plat) => {
-                    const Icon = plat.icon;
-                    return (
-                      <a
-                        key={plat.name}
-                        href={plat.href}
-                        target={plat.href.startsWith('http') ? '_blank' : undefined}
-                        rel={plat.href.startsWith('http') ? 'noreferrer' : undefined}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 8,
-                          padding: '8px 14px',
-                          borderRadius: 10,
-                          background: plat.primary
-                            ? 'rgba(163, 230, 53, 0.12)'
-                            : 'rgba(255, 255, 255, 0.04)',
-                          border: plat.primary
-                            ? '1px solid rgba(163, 230, 53, 0.35)'
-                            : '1px solid rgba(255, 255, 255, 0.08)',
-                          color: plat.primary ? '#A3E635' : '#E2E8F0',
-                          textDecoration: 'none',
-                          fontSize: '0.84rem',
-                          fontWeight: 600,
-                        }}
-                      >
-                        <Icon size={15} />
-                        {plat.name}
-                      </a>
-                    );
-                  })}
-                </div>
+              <div className="grid-3" style={{ gap: 14 }}>
+                {featuredSlides[heroSlide].map((ep) => {
+                  const isHovered = hoveredGuest === ep.id;
+                  return (
+                    <div
+                      key={ep.id}
+                      onMouseEnter={() => setHoveredGuest(ep.id)}
+                      onMouseLeave={() => setHoveredGuest(null)}
+                      onClick={() => setSelectedEpisode(ep)}
+                      style={{
+                        background: isHovered
+                          ? 'linear-gradient(135deg, rgba(163, 230, 53, 0.16), rgba(0, 59, 102, 0.45))'
+                          : 'rgba(255, 255, 255, 0.03)',
+                        border: isHovered
+                          ? '1px solid rgba(163, 230, 53, 0.6)'
+                          : '1px solid rgba(255, 255, 255, 0.08)',
+                        borderRadius: 16,
+                        padding: 16,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        transition: 'all 0.25s ease',
+                        transform: isHovered ? 'translateY(-4px)' : 'none',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                        <span
+                          style={{
+                            fontSize: '0.7rem',
+                            fontWeight: 800,
+                            color: '#050505',
+                            background: '#A3E635',
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                          }}
+                        >
+                          {ep.number}
+                        </span>
+                        <span style={{ fontSize: '0.74rem', color: '#9CA3AF' }}>{ep.duration}</span>
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: '1rem', color: '#FFFFFF', marginBottom: 3 }}>
+                        {ep.guest}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: '#A3E635', marginBottom: 8 }}>{ep.guestRole}</div>
+                      <div style={{ fontSize: '0.82rem', color: '#9CA3AF', lineHeight: 1.45 }}>
+                        {lang === 'bn' ? ep.titleBn : ep.title}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Right Featured Episode Spotlight */}
-            <div
-              className="glass-card"
+            {/* Hero Footer Pull-Quote */}
+            <p
               style={{
-                padding: 24,
-                position: 'relative',
-                border: '1px solid rgba(163, 230, 53, 0.28)',
+                color: '#9CA3AF',
+                fontStyle: 'italic',
+                fontSize: '0.96rem',
+                maxWidth: 680,
+                margin: '0 auto',
+                lineHeight: 1.65,
               }}
             >
-              {/* Brand visual header with actual uploaded logo */}
+              “The next decade belongs to builders who ask better questions, stay consistent, and connect the right dots.”
+            </p>
+          </div>
+        </section>
+
+        {/* 2. GLOBAL IMPACT & STATS DASHBOARD (rajshamani.org Section 1) */}
+        <section style={{ padding: '96px 0', background: '#050505' }}>
+          <div className="container">
+            <div style={{ marginBottom: 36 }}>
+              <div className="eyebrow" style={{ marginBottom: 10 }}>IMPACT & TELEMETRY</div>
+              <h2 style={{ fontSize: 'clamp(1.9rem, 3.6vw, 2.8rem)', marginBottom: 12 }}>
+                Global Impact & <span className="text-gradient-lime">Studio Stats</span>
+              </h2>
+              <p style={{ color: '#9CA3AF', maxWidth: 640, lineHeight: 1.6 }}>
+                Tracking every hour of conversation, studio output, and cross-platform momentum across YouTube and Facebook.
+              </p>
+            </div>
+
+            {/* Stacked Rank Banners */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
               <div
+                className="lux-card"
                 style={{
-                  borderRadius: 14,
-                  overflow: 'hidden',
-                  position: 'relative',
-                  marginBottom: 20,
-                  background: '#00284D',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  padding: '20px 26px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 16,
+                  borderLeft: '3px solid #A3E635',
                 }}
               >
-                <img
-                  src="./dotcast-logo.jpg"
-                  alt="dotcast Video Podcast"
-                  style={{
-                    width: '100%',
-                    height: 210,
-                    objectFit: 'cover',
-                    display: 'block',
-                  }}
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(180deg, rgba(0,20,40,0.15) 0%, rgba(0,18,36,0.92) 100%)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: 16,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span
-                      style={{
-                        background: '#A3E635',
-                        color: '#001830',
-                        fontWeight: 800,
-                        fontSize: '0.72rem',
-                        padding: '4px 10px',
-                        borderRadius: 999,
-                        letterSpacing: '0.05em',
-                      }}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <Award size={26} color="#A3E635" />
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>Unfiltered Creator-Led Podcast</div>
+                    <div style={{ color: '#9CA3AF', fontSize: '0.88rem' }}>
+                      Deep-dive long-form conversations on business, AI, and high-agency youth mindset.
+                    </div>
+                  </div>
+                </div>
+                <span style={{ color: '#A3E635', fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.08em' }}>
+                  DHAKA STUDIO
+                </span>
+              </div>
+
+              <div
+                className="lux-card"
+                style={{
+                  padding: '20px 26px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 16,
+                  borderLeft: '3px solid #38BDF8',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <Flame size={26} color="#38BDF8" />
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>Omnichannel Video & Shorts Engine</div>
+                    <div style={{ color: '#9CA3AF', fontSize: '0.88rem' }}>
+                      Every studio recording powers full YouTube episodes, Facebook Reels, and written playbooks.
+                    </div>
+                  </div>
+                </div>
+                <span style={{ color: '#38BDF8', fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.08em' }}>
+                  MULTI-CAM 4K
+                </span>
+              </div>
+            </div>
+
+            {/* Interactive Chart + Platform Performance Table */}
+            <div className="grid-2" style={{ marginBottom: 24 }}>
+              {/* Interactive Avg Content Output Chart */}
+              <div className="lux-card" style={{ padding: 26 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                  <span className="eyebrow" style={{ fontSize: '0.72rem' }}>AVG CONTENT OUTPUT (HRS)</span>
+                  <select
+                    value={timeframe}
+                    onChange={(e) => setTimeframe(e.target.value)}
+                    style={{
+                      background: '#111',
+                      color: '#A3E635',
+                      border: '1px solid rgba(163, 230, 53, 0.35)',
+                      borderRadius: 999,
+                      padding: '6px 14px',
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      outline: 'none',
+                    }}
+                  >
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                    <option value="Yearly">Yearly</option>
+                  </select>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
+                  <div>
+                    <div
+                      className="display-font"
+                      style={{ fontSize: '2.7rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1 }}
                     >
-                      {t.hero.featuredLabel} • {featuredEpisode.number}
-                    </span>
-                    <span
+                      {currentChart.total}
+                    </div>
+                    <div
                       style={{
-                        background: 'rgba(0, 18, 36, 0.75)',
-                        color: '#F8FAFC',
-                        fontSize: '0.76rem',
-                        fontWeight: 600,
-                        padding: '4px 10px',
-                        borderRadius: 999,
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 5,
+                        gap: 6,
+                        color: '#A3E635',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        marginTop: 8,
                       }}
                     >
-                      <Clock size={12} color="#A3E635" /> {featuredEpisode.duration}
-                    </span>
+                      <TrendingUp size={15} /> {currentChart.trend}
+                    </div>
                   </div>
 
-                  {/* Animated Studio Bars */}
-                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 28 }}>
-                    {[0.3, 0.65, 0.45, 0.9, 0.5, 0.8, 0.35, 0.7, 0.55, 0.95, 0.4, 0.6].map((d, i) => (
-                      <div
-                        key={i}
-                        className="wave-bar"
-                        style={{
-                          animationDelay: `${i * 0.1}s`,
-                          opacity: 0.9,
-                          height: `${d * 100}%`,
-                        }}
-                      />
+                  {/* Vertical Gradient Bar Chart */}
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 120, flex: 1, justifyContent: 'flex-end' }}>
+                    {currentChart.bars.map((b) => (
+                      <div key={b.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
+                        <div
+                          style={{
+                            width: 20,
+                            height: `${b.val}%`,
+                            borderRadius: '6px 6px 2px 2px',
+                            background: 'linear-gradient(180deg, #A3E635 0%, rgba(163, 230, 53, 0.18) 100%)',
+                            transition: 'height 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
+                          }}
+                        />
+                        <span style={{ fontSize: '0.7rem', color: '#6B7280', fontWeight: 600 }}>{b.label}</span>
+                      </div>
                     ))}
                   </div>
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.8rem', color: '#A3E635', fontWeight: 700, marginBottom: 6 }}>
-                {featuredEpisode.category.toUpperCase()} • {featuredEpisode.views}
+              {/* Platform Performance Table */}
+              <div className="lux-card" style={{ padding: 26, overflowX: 'auto' }}>
+                <div className="eyebrow" style={{ fontSize: '0.72rem', marginBottom: 16 }}>
+                  PLATFORM PERFORMANCE
+                </div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', color: '#6B7280', textAlign: 'left', fontSize: '0.72rem' }}>
+                      <th style={{ paddingBottom: 10 }}>PLATFORM</th>
+                      <th style={{ paddingBottom: 10 }}>FORMAT</th>
+                      <th style={{ paddingBottom: 10 }}>HIGHLIGHT</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      { name: 'YouTube (@Dotcast-b1x)', format: '4K Long-Form', highlight: 'Full Studio Episodes', href: YOUTUBE_CHANNEL_URL },
+                      { name: 'Facebook Video', format: 'Episodes & Reels', highlight: 'Community Hub', href: FACEBOOK_PAGE_URL },
+                      { name: 'Dotcast Shorts', format: '60s Vertical', highlight: 'High-Retention Clips', href: '#clips' },
+                      { name: 'Audio & Notes', format: 'Takeaways', highlight: 'Actionable Playbooks', href: '#playbooks' },
+                    ].map((row) => (
+                      <tr key={row.name} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                        <td style={{ padding: '12px 0', fontWeight: 700, color: '#FFFFFF' }}>
+                          <a
+                            href={row.href}
+                            target={row.href.startsWith('http') ? '_blank' : undefined}
+                            rel={row.href.startsWith('http') ? 'noreferrer' : undefined}
+                            style={{ color: '#A3E635', textDecoration: 'none' }}
+                          >
+                            {row.name}
+                          </a>
+                        </td>
+                        <td style={{ padding: '12px 0', color: '#9CA3AF' }}>{row.format}</td>
+                        <td style={{ padding: '12px 0', color: '#D1D5DB' }}>{row.highlight}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <h3 style={{ fontSize: '1.25rem', lineHeight: 1.35, marginBottom: 10 }}>
-                {lang === 'bn' ? featuredEpisode.titleBn : featuredEpisode.title}
-              </h3>
-              <p style={{ color: '#94A3B8', fontSize: '0.9rem', lineHeight: 1.55, marginBottom: 18 }}>
-                {featuredEpisode.hook}
-              </p>
+            </div>
+          </div>
+        </section>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#F8FAFC' }}>
-                    {featuredEpisode.guest}
+        {/* 3. THE JOURNEY — HORIZONTAL MILESTONE TIMELINE (rajshamani.org Section 2) */}
+        <section style={{ padding: '80px 0', background: '#050505' }}>
+          <div className="container">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, flexWrap: 'wrap', gap: 16 }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom: 8 }}>EVOLUTION</div>
+                <h2 style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.5rem)', marginBottom: 6 }}>
+                  The <span className="text-gradient-lime">Journey</span>
+                </h2>
+                <p style={{ color: '#9CA3AF' }}>Tracing the milestones from a raw studio idea to a growing creator ecosystem.</p>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  onClick={() => setJourneyIdx((i) => Math.max(0, i - 1))}
+                  style={circleBtnStyle}
+                  aria-label="Previous milestone"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  onClick={() => setJourneyIdx((i) => Math.min(JOURNEY_MILESTONES.length - 1, i + 1))}
+                  style={circleBtnStyle}
+                  aria-label="Next milestone"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+
+            {/* Glowing Axis */}
+            <div style={{ position: 'relative', paddingTop: 18 }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 24,
+                  left: 0,
+                  right: 0,
+                  height: 1,
+                  background: 'linear-gradient(90deg, rgba(163,230,53,0.1), rgba(163,230,53,0.7), rgba(163,230,53,0.1))',
+                }}
+              />
+              <div className="grid-3" style={{ gap: 20 }}>
+                {JOURNEY_MILESTONES.slice(Math.min(journeyIdx, JOURNEY_MILESTONES.length - 3), Math.min(journeyIdx, JOURNEY_MILESTONES.length - 3) + 3).map((m) => (
+                  <div key={m.year} style={{ position: 'relative', paddingTop: 26 }}>
+                    <div
+                      style={{
+                        width: 13,
+                        height: 13,
+                        borderRadius: '50%',
+                        background: '#A3E635',
+                        boxShadow: '0 0 16px rgba(163, 230, 53, 0.8)',
+                        position: 'absolute',
+                        top: 0,
+                        left: 24,
+                      }}
+                    />
+                    <div className="lux-card" style={{ padding: 24 }}>
+                      <div className="eyebrow" style={{ fontSize: '0.72rem', marginBottom: 8 }}>{m.year}</div>
+                      <h3 style={{ fontSize: '1.15rem', marginBottom: 8 }}>{m.title}</h3>
+                      <p style={{ color: '#9CA3AF', fontSize: '0.88rem', lineHeight: 1.55 }}>{m.desc}</p>
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.76rem', color: '#94A3B8' }}>{featuredEpisode.guestRole}</div>
-                </div>
-                <button
-                  onClick={() => setSelectedEpisode(featuredEpisode)}
-                  className="btn-lime"
-                  style={{ padding: '10px 18px', fontSize: '0.85rem' }}
-                >
-                  {t.hero.watchNow}
-                  <ArrowUpRight size={15} />
-                </button>
+                ))}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* IMPACT METRICS BAR (Raj Shamani Style Authority Strip) */}
-      <section
-        style={{
-          borderTop: '1px solid rgba(255,255,255,0.08)',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
-          background: 'rgba(0, 22, 44, 0.65)',
-          padding: '32px 0',
-        }}
-      >
-        <div
-          className="container"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 24,
-            textAlign: 'center',
-          }}
-        >
-          {t.stats.map((st, idx) => (
-            <div key={idx}>
-              <div
-                style={{
-                  fontFamily: "'Space Grotesk', sans-serif",
-                  fontSize: 'clamp(1.8rem, 3vw, 2.4rem)',
-                  fontWeight: 700,
-                  color: '#A3E635',
-                  lineHeight: 1.1,
-                }}
-              >
-                {st.value}
+        {/* 4. ORIGIN STORY — STICKY SPLIT-SCREEN NARRATIVE (rajshamani.org Section 3) */}
+        <section id="about" style={{ padding: '96px 0', background: '#000000' }}>
+          <div className="container">
+            <div className="origin-grid">
+              {/* Left Sticky Rail */}
+              <div style={{ position: 'sticky', top: 100 }}>
+                <div className="eyebrow" style={{ marginBottom: 14 }}>ORIGIN STORY</div>
+                <h2 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.4rem)', marginBottom: 28 }}>
+                  Why <span className="text-gradient-lime">dotcast</span> Exists.
+                </h2>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {ORIGIN_CHAPTERS.map((ch, idx) => {
+                    const active = originStep === idx;
+                    return (
+                      <button
+                        key={ch.id}
+                        onClick={() => setOriginStep(idx)}
+                        style={{
+                          textAlign: 'left',
+                          background: 'transparent',
+                          border: 'none',
+                          borderBottom: active ? '2px solid #A3E635' : '1px solid rgba(255,255,255,0.08)',
+                          padding: '12px 0',
+                          cursor: 'pointer',
+                          color: active ? '#FFFFFF' : '#6B7280',
+                          fontSize: '1.05rem',
+                          fontWeight: 700,
+                          fontFamily: "'Space Grotesk', sans-serif",
+                          transition: 'all 0.2s ease',
+                        }}
+                      >
+                        <span style={{ color: active ? '#A3E635' : '#4B5563', marginRight: 10 }}>{ch.id}</span>
+                        {ch.railTitle}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div style={{ color: '#94A3B8', fontSize: '0.86rem', fontWeight: 600, marginTop: 6 }}>
-                {st.label}
+
+              {/* Right Narrative Stage */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+                {ORIGIN_CHAPTERS.map((ch, idx) => (
+                  <div
+                    key={ch.id}
+                    onMouseEnter={() => setOriginStep(idx)}
+                    className="lux-card"
+                    style={{
+                      padding: 32,
+                      borderColor: originStep === idx ? 'rgba(163, 230, 53, 0.45)' : 'rgba(255,255,255,0.08)',
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        background: 'rgba(163, 230, 53, 0.14)',
+                        color: '#A3E635',
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                        padding: '4px 12px',
+                        borderRadius: 999,
+                        marginBottom: 14,
+                      }}
+                    >
+                      {ch.badge}
+                    </span>
+                    <h3 style={{ fontSize: '1.55rem', lineHeight: 1.25, marginBottom: 14 }}>{ch.headline}</h3>
+                    <p
+                      style={{
+                        color: '#9CA3AF',
+                        fontSize: '0.96rem',
+                        lineHeight: 1.65,
+                        borderLeft: '2px solid #A3E635',
+                        paddingLeft: 16,
+                        marginBottom: 22,
+                      }}
+                    >
+                      {ch.copy}
+                    </p>
+                    <div>
+                      <div className="display-font" style={{ fontSize: '2.2rem', fontWeight: 800, color: '#A3E635' }}>
+                        {ch.kpi}
+                      </div>
+                      <div style={{ fontSize: '0.72rem', color: '#6B7280', fontWeight: 700, letterSpacing: '0.1em' }}>
+                        {ch.kpiLabel}
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* PHILOSOPHY / ABOUT SECTION */}
-      <section id="about" style={{ padding: '84px 0 64px' }}>
-        <div className="container">
-          <div style={{ maxWidth: 680, marginBottom: 40 }}>
+        {/* 5. EPISODE VAULT & STUDIO PLAYER */}
+        <section id="episodes" style={{ padding: '96px 0', background: '#050505' }}>
+          <div className="container">
             <div
               style={{
-                color: '#A3E635',
-                fontWeight: 700,
-                fontSize: '0.8rem',
-                letterSpacing: '0.08em',
-                marginBottom: 8,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-end',
+                flexWrap: 'wrap',
+                gap: 24,
+                marginBottom: 32,
               }}
             >
-              {t.about.eyebrow}
-            </div>
-            <h2 style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.6rem)', lineHeight: 1.18, marginBottom: 14 }}>
-              {t.about.title}
-            </h2>
-            <p style={{ color: '#94A3B8', fontSize: '1.02rem', lineHeight: 1.65 }}>{t.about.subtitle}</p>
-          </div>
-
-          <div className="grid-playbooks">
-            {t.about.pillars.map((pillar) => (
-              <div key={pillar.num} className="glass-card" style={{ padding: 28 }}>
-                <div
-                  style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontSize: '1.5rem',
-                    fontWeight: 700,
-                    color: '#A3E635',
-                    marginBottom: 14,
-                  }}
-                >
-                  {pillar.num}
-                </div>
-                <h3 style={{ fontSize: '1.22rem', marginBottom: 10 }}>{pillar.title}</h3>
-                <p style={{ color: '#94A3B8', fontSize: '0.92rem', lineHeight: 1.6 }}>{pillar.desc}</p>
+              <div>
+                <div className="eyebrow" style={{ marginBottom: 8 }}>{t.vault.eyebrow}</div>
+                <h2 style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.6rem)', marginBottom: 8 }}>{t.vault.title}</h2>
+                <p style={{ color: '#9CA3AF', maxWidth: 540 }}>{t.vault.subtitle}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* TOPIC MARQUEE */}
-      <div className="marquee-wrapper">
-        <div className="marquee-track">
-          {[...marqueeTopics, ...marqueeTopics].map((topic, idx) => (
-            <div
-              key={idx}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 14,
-                fontSize: '0.95rem',
-                fontWeight: 700,
-                fontFamily: "'Space Grotesk', sans-serif",
-                color: idx % 2 === 0 ? '#F8FAFC' : '#A3E635',
-                letterSpacing: '0.03em',
-                textTransform: 'uppercase',
-              }}
-            >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  background: '#A3E635',
-                  display: 'inline-block',
-                }}
-              />
-              {topic}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* EPISODE VAULT SECTION */}
-      <section id="episodes" style={{ padding: '88px 0' }}>
-        <div className="container">
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-end',
-              flexWrap: 'wrap',
-              gap: 24,
-              marginBottom: 36,
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  color: '#A3E635',
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
-                  letterSpacing: '0.08em',
-                  marginBottom: 8,
-                }}
-              >
-                {t.vault.eyebrow}
-              </div>
-              <h2 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)', marginBottom: 8 }}>{t.vault.title}</h2>
-              <p style={{ color: '#94A3B8', maxWidth: 540 }}>{t.vault.subtitle}</p>
-            </div>
-
-            {/* Search Input */}
-            <div style={{ position: 'relative', width: '100%', maxWidth: 340 }}>
-              <Search
-                size={17}
-                color="#94A3B8"
-                style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
-              />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.vault.searchPlaceholder}
-                style={{
-                  width: '100%',
-                  padding: '12px 16px 12px 42px',
-                  borderRadius: 999,
-                  background: 'rgba(0, 30, 60, 0.7)',
-                  border: '1px solid rgba(255, 255, 255, 0.14)',
-                  color: '#F8FAFC',
-                  fontSize: '0.9rem',
-                  outline: 'none',
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Category Filter Pills */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 32 }}>
-            {['All', ...CATEGORIES].map((cat) => {
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
+              <div style={{ position: 'relative', width: '100%', maxWidth: 340 }}>
+                <Search
+                  size={17}
+                  color="#6B7280"
+                  style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.vault.searchPlaceholder}
                   style={{
-                    padding: '9px 18px',
+                    width: '100%',
+                    padding: '12px 16px 12px 42px',
                     borderRadius: 999,
-                    border: active
-                      ? '1px solid #A3E635'
-                      : '1px solid rgba(255, 255, 255, 0.12)',
-                    background: active ? '#A3E635' : 'rgba(255, 255, 255, 0.04)',
-                    color: active ? '#001830' : '#CBD5E1',
-                    fontWeight: 700,
-                    fontSize: '0.84rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
+                    background: '#0a0a0a',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    color: '#FFFFFF',
+                    fontSize: '0.9rem',
+                    outline: 'none',
                   }}
-                >
-                  {cat === 'All' ? t.vault.all : cat}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Episodes Grid */}
-          {filteredEpisodes.length === 0 ? (
-            <div
-              className="glass-card"
-              style={{ padding: 48, textAlign: 'center', color: '#94A3B8' }}
-            >
-              {t.vault.noResults}
+                />
+              </div>
             </div>
-          ) : (
-            <div className="grid-episodes">
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 32 }}>
+              {['All', ...CATEGORIES].map((cat) => {
+                const active = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    style={{
+                      padding: '8px 18px',
+                      borderRadius: 999,
+                      border: active ? '1px solid #A3E635' : '1px solid rgba(255, 255, 255, 0.12)',
+                      background: active ? '#A3E635' : 'rgba(255, 255, 255, 0.03)',
+                      color: active ? '#050505' : '#D1D5DB',
+                      fontWeight: 700,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {cat === 'All' ? t.vault.all : cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid-3">
               {filteredEpisodes.map((ep) => (
                 <article
                   key={ep.id}
-                  className="glass-card"
+                  className="lux-card"
                   style={{
                     padding: 22,
                     display: 'flex',
@@ -585,27 +808,25 @@ export default function App() {
                   onClick={() => setSelectedEpisode(ep)}
                 >
                   <div>
-                    {/* Card Visual Banner */}
                     <div
                       style={{
-                        height: 150,
-                        borderRadius: 14,
-                        background: `radial-gradient(circle at 80% 20%, ${ep.accent}33, transparent 60%), linear-gradient(135deg, #003566 0%, #001326 100%)`,
+                        height: 144,
+                        borderRadius: 16,
+                        background: `radial-gradient(circle at 80% 20%, ${ep.accent}28, transparent 60%), #0a0a0a`,
                         border: '1px solid rgba(255,255,255,0.08)',
                         padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
                         marginBottom: 16,
-                        position: 'relative',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span
                           style={{
-                            fontSize: '0.75rem',
+                            fontSize: '0.72rem',
                             fontWeight: 800,
-                            color: '#001830',
+                            color: '#050505',
                             background: '#A3E635',
                             padding: '3px 10px',
                             borderRadius: 999,
@@ -613,25 +834,15 @@ export default function App() {
                         >
                           {ep.number}
                         </span>
-                        <span
-                          style={{
-                            fontSize: '0.75rem',
-                            color: '#E2E8F0',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
-                        >
+                        <span style={{ fontSize: '0.75rem', color: '#9CA3AF', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <Eye size={13} color="#A3E635" /> {ep.views}
                         </span>
                       </div>
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                         <div>
-                          <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: 600 }}>GUEST</div>
-                          <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#FFFFFF' }}>
-                            {ep.guest}
-                          </div>
+                          <div style={{ fontSize: '0.7rem', color: '#6B7280', fontWeight: 700 }}>GUEST</div>
+                          <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#FFFFFF' }}>{ep.guest}</div>
                         </div>
                         <button
                           onClick={(e) => {
@@ -640,11 +851,11 @@ export default function App() {
                           }}
                           aria-label={`Play ${ep.title}`}
                           style={{
-                            width: 40,
-                            height: 40,
+                            width: 38,
+                            height: 38,
                             borderRadius: '50%',
                             background: '#A3E635',
-                            color: '#001830',
+                            color: '#050505',
                             border: 'none',
                             display: 'flex',
                             alignItems: 'center',
@@ -653,30 +864,21 @@ export default function App() {
                           }}
                         >
                           {playingEpisode?.id === ep.id && isPlaying ? (
-                            <Pause size={16} fill="#001830" />
+                            <Pause size={15} fill="#050505" />
                           ) : (
-                            <Play size={16} fill="#001830" />
+                            <Play size={15} fill="#050505" />
                           )}
                         </button>
                       </div>
                     </div>
 
-                    <div
-                      style={{
-                        fontSize: '0.74rem',
-                        color: '#A3E635',
-                        fontWeight: 700,
-                        marginBottom: 6,
-                        letterSpacing: '0.04em',
-                      }}
-                    >
+                    <div style={{ fontSize: '0.72rem', color: '#A3E635', fontWeight: 700, marginBottom: 6 }}>
                       {ep.category.toUpperCase()} • {ep.duration}
                     </div>
-
                     <h3 style={{ fontSize: '1.1rem', lineHeight: 1.38, marginBottom: 10 }}>
                       {lang === 'bn' ? ep.titleBn : ep.title}
                     </h3>
-                    <p style={{ color: '#94A3B8', fontSize: '0.88rem', lineHeight: 1.55, marginBottom: 18 }}>
+                    <p style={{ color: '#9CA3AF', fontSize: '0.88rem', lineHeight: 1.55, marginBottom: 16 }}>
                       {ep.hook}
                     </p>
                   </div>
@@ -688,7 +890,7 @@ export default function App() {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      fontSize: '0.83rem',
+                      fontSize: '0.82rem',
                       fontWeight: 700,
                       color: '#A3E635',
                     }}
@@ -701,400 +903,334 @@ export default function App() {
                 </article>
               ))}
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* DOTCAST SHORTS / CLIPS */}
-      <section id="clips" style={{ padding: '72px 0', background: 'rgba(0, 26, 51, 0.45)' }}>
-        <div className="container">
-          <div style={{ marginBottom: 34 }}>
-            <div style={{ color: '#A3E635', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.08em', marginBottom: 8 }}>
-              {t.clips.eyebrow}
-            </div>
-            <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', marginBottom: 8 }}>{t.clips.title}</h2>
-            <p style={{ color: '#94A3B8', maxWidth: 540 }}>{t.clips.subtitle}</p>
           </div>
+        </section>
 
-          <div className="grid-clips">
-            {CLIPS.map((clip) => (
-              <a
-                key={clip.id}
-                href={FACEBOOK_PAGE_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="glass-card"
-                style={{
-                  aspectRatio: '9 / 14',
-                  padding: 20,
-                  background: clip.color,
-                  textDecoration: 'none',
-                  color: '#FFFFFF',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  position: 'relative',
-                  overflow: 'hidden',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span
-                    style={{
-                      background: 'rgba(0, 0, 0, 0.45)',
-                      padding: '4px 10px',
-                      borderRadius: 999,
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      color: '#A3E635',
-                    }}
-                  >
-                    {clip.episodeRef}
-                  </span>
-                  <span style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: 600 }}>{clip.duration}</span>
-                </div>
-
-                <div
-                  style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: '50%',
-                    background: 'rgba(163, 230, 53, 0.92)',
-                    color: '#001830',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    alignSelf: 'center',
-                    boxShadow: '0 0 28px rgba(163, 230, 53, 0.4)',
-                  }}
-                >
-                  <Play size={22} fill="#001830" />
-                </div>
-
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#A3E635', fontWeight: 700, marginBottom: 4 }}>
-                    {clip.views} REEL VIEWS
-                  </div>
-                  <h3 style={{ fontSize: '1.05rem', lineHeight: 1.35 }}>{clip.title}</h3>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* DOTCAST JOURNAL (Written Breakdowns) */}
-      <section id="journal" style={{ padding: '84px 0 36px' }}>
-        <div className="container">
-          <div style={{ marginBottom: 34 }}>
-            <div style={{ color: '#A3E635', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.08em', marginBottom: 8 }}>
-              {t.journal.eyebrow}
-            </div>
-            <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', marginBottom: 8 }}>{t.journal.title}</h2>
-            <p style={{ color: '#94A3B8', maxWidth: 560 }}>{t.journal.subtitle}</p>
-          </div>
-
-          <div className="grid-playbooks">
-            {JOURNAL_POSTS.map((post) => (
-              <article
-                key={post.id}
-                onClick={() => setActiveJournal(post)}
-                className="glass-card"
-                style={{
-                  padding: 26,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  cursor: 'pointer',
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <span style={{ color: '#A3E635', fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.05em' }}>
-                      {post.tag}
-                    </span>
-                    <span style={{ color: '#64748B', fontSize: '0.78rem' }}>{post.readTime}</span>
-                  </div>
-                  <h3 style={{ fontSize: '1.18rem', lineHeight: 1.38, marginBottom: 10 }}>{post.title}</h3>
-                  <p style={{ color: '#94A3B8', fontSize: '0.9rem', lineHeight: 1.55, marginBottom: 18 }}>
-                    {post.excerpt}
-                  </p>
-                </div>
-                <div style={{ color: '#A3E635', fontSize: '0.84rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  {t.journal.readMore} <ArrowUpRight size={15} />
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FREE PLAYBOOKS & RESOURCES */}
-      <section id="playbooks" style={{ padding: '88px 0' }}>
-        <div className="container">
-          <div style={{ marginBottom: 34 }}>
-            <div style={{ color: '#A3E635', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.08em', marginBottom: 8 }}>
-              {t.playbooks.eyebrow}
-            </div>
-            <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', marginBottom: 8 }}>{t.playbooks.title}</h2>
-            <p style={{ color: '#94A3B8', maxWidth: 560 }}>{t.playbooks.subtitle}</p>
-          </div>
-
-          <div className="grid-playbooks">
-            {PLAYBOOKS.map((pb) => (
-              <div
-                key={pb.id}
-                className="glass-card"
-                style={{
-                  padding: 26,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                    <span
-                      style={{
-                        background: 'rgba(163, 230, 53, 0.14)',
-                        color: '#A3E635',
-                        fontSize: '0.72rem',
-                        fontWeight: 800,
-                        padding: '4px 10px',
-                        borderRadius: 999,
-                      }}
-                    >
-                      {pb.tag}
-                    </span>
-                    <span style={{ fontSize: '0.78rem', color: '#94A3B8' }}>{pb.pages}</span>
-                  </div>
-                  <h3 style={{ fontSize: '1.2rem', lineHeight: 1.35, marginBottom: 10 }}>{pb.title}</h3>
-                  <p style={{ color: '#94A3B8', fontSize: '0.9rem', lineHeight: 1.55, marginBottom: 20 }}>{pb.desc}</p>
-                </div>
-
-                <button
-                  onClick={() => setActivePlaybook(pb)}
-                  className="btn-outline"
-                  style={{ width: '100%', justifyContent: 'center' }}
-                >
-                  <BookOpen size={16} />
-                  {t.playbooks.readGuide}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SUGGEST A GUEST & COMMUNITY */}
-      <section id="suggest" style={{ padding: '72px 0 96px' }}>
-        <div className="container">
-          <div className="split-grid">
-            {/* Guest / Collaborate Form */}
-            <div className="glass-card" style={{ padding: 32 }}>
-              <div style={{ color: '#A3E635', fontWeight: 700, fontSize: '0.78rem', letterSpacing: '0.08em', marginBottom: 8 }}>
-                {t.guest.eyebrow}
-              </div>
-              <h2 style={{ fontSize: '1.75rem', marginBottom: 10 }}>{t.guest.title}</h2>
-              <p style={{ color: '#94A3B8', fontSize: '0.94rem', lineHeight: 1.6, marginBottom: 22 }}>
-                {t.guest.subtitle}
-              </p>
-
-              <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-                {[
-                  { id: 'guest', label: t.guest.tabGuest },
-                  { id: 'sponsor', label: t.guest.tabSponsor },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setFormTab(tab.id)}
-                    style={{
-                      flex: 1,
-                      padding: '10px 14px',
-                      borderRadius: 10,
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      background: formTab === tab.id ? '#A3E635' : 'rgba(255,255,255,0.06)',
-                      color: formTab === tab.id ? '#001830' : '#CBD5E1',
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {formSubmitted ? (
-                <div
-                  style={{
-                    background: 'rgba(163, 230, 53, 0.12)',
-                    border: '1px solid rgba(163, 230, 53, 0.35)',
-                    borderRadius: 14,
-                    padding: 24,
-                    textAlign: 'center',
-                  }}
-                >
-                  <CheckCircle2 size={32} color="#A3E635" style={{ marginBottom: 10 }} />
-                  <h4 style={{ fontSize: '1.1rem', marginBottom: 6 }}>{t.guest.successTitle}</h4>
-                  <p style={{ color: '#CBD5E1', fontSize: '0.9rem' }}>{t.guest.successMsg}</p>
-                </div>
-              ) : (
-                <form onSubmit={handleGuestSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t.guest.nameLabel}
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder={t.guest.guestLabel}
-                    value={formData.target}
-                    onChange={(e) => setFormData({ ...formData, target: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <textarea
-                    rows={3}
-                    placeholder={t.guest.topicLabel}
-                    value={formData.reason}
-                    onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                    style={{ ...inputStyle, resize: 'vertical' }}
-                  />
-                  <button type="submit" className="btn-lime" style={{ width: '100%' }}>
-                    <Send size={16} />
-                    {t.guest.submitBtn}
-                  </button>
-                </form>
-              )}
+        {/* 6. DOTCAST SHORTS / CLIPS */}
+        <section id="clips" style={{ padding: '72px 0', background: '#0a0a0a' }}>
+          <div className="container">
+            <div style={{ marginBottom: 34 }}>
+              <div className="eyebrow" style={{ marginBottom: 8 }}>{t.clips.eyebrow}</div>
+              <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', marginBottom: 8 }}>{t.clips.title}</h2>
+              <p style={{ color: '#9CA3AF', maxWidth: 540 }}>{t.clips.subtitle}</p>
             </div>
 
-            {/* Community & Newsletter Card */}
-            <div
-              className="glass-card"
-              style={{
-                padding: 32,
-                background:
-                  'radial-gradient(circle at 90% 10%, rgba(163, 230, 53, 0.14), transparent 55%), linear-gradient(145deg, rgba(0, 59, 102, 0.6), rgba(0, 20, 40, 0.9))',
-              }}
-            >
-              <div style={{ color: '#A3E635', fontWeight: 700, fontSize: '0.78rem', letterSpacing: '0.08em', marginBottom: 8 }}>
-                {t.community.eyebrow}
-              </div>
-              <h2 style={{ fontSize: '1.75rem', marginBottom: 10 }}>{t.community.title}</h2>
-              <p style={{ color: '#CBD5E1', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: 24 }}>
-                {t.community.subtitle}
-              </p>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+            <div className="grid-4">
+              {CLIPS.map((clip) => (
                 <a
+                  key={clip.id}
                   href={YOUTUBE_CHANNEL_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-lime"
-                  style={{ width: '100%' }}
+                  className="lux-card"
+                  style={{
+                    aspectRatio: '9 / 14',
+                    padding: 20,
+                    background: clip.color,
+                    textDecoration: 'none',
+                    color: '#FFFFFF',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
                 >
-                  <Video size={18} />
-                  dotcast — Official YouTube Channel
-                  <ExternalLink size={15} />
-                </a>
-                <a
-                  href={FACEBOOK_PAGE_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-outline"
-                  style={{ width: '100%' }}
-                >
-                  <Globe size={18} color="#A3E635" />
-                  dotcast — Official Facebook Page
-                  <ExternalLink size={15} />
-                </a>
-              </div>
-
-              <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 22 }}>
-                {subscribed ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#A3E635', fontWeight: 600 }}>
-                    <CheckCircle2 size={20} />
-                    <span>{t.community.subscribedMsg}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span
+                      style={{
+                        background: 'rgba(0,0,0,0.55)',
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        color: '#A3E635',
+                      }}
+                    >
+                      {clip.episodeRef}
+                    </span>
+                    <span style={{ fontSize: '0.75rem', color: '#D1D5DB', fontWeight: 600 }}>{clip.duration}</span>
                   </div>
-                ) : (
-                  <form onSubmit={handleSubscribe} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <input
-                      type="email"
-                      required
-                      placeholder={t.community.emailPlaceholder}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      style={inputStyle}
-                    />
-                    <button type="submit" className="btn-outline" style={{ width: '100%' }}>
-                      <Sparkles size={16} color="#A3E635" />
-                      {t.community.subscribeBtn}
-                    </button>
-                  </form>
-                )}
+
+                  <div
+                    style={{
+                      width: 50,
+                      height: 50,
+                      borderRadius: '50%',
+                      background: '#A3E635',
+                      color: '#050505',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      alignSelf: 'center',
+                      boxShadow: '0 0 24px rgba(163, 230, 53, 0.4)',
+                    }}
+                  >
+                    <Play size={20} fill="#050505" />
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '0.74rem', color: '#A3E635', fontWeight: 700, marginBottom: 4 }}>
+                      {clip.views} SHORTS VIEWS
+                    </div>
+                    <h3 style={{ fontSize: '1.02rem', lineHeight: 1.35 }}>{clip.title}</h3>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. THE DOTCAST OPERATING SYSTEM (Transparent over Starfield, rajshamani.org Section 8) */}
+        <section style={{ padding: '96px 0', background: 'transparent' }}>
+          <div className="container">
+            <div style={{ textAlign: 'center', marginBottom: 44 }}>
+              <div className="eyebrow" style={{ marginBottom: 10 }}>PRINCIPLES & SYSTEMS</div>
+              <h2 style={{ fontSize: 'clamp(1.9rem, 3.6vw, 2.8rem)', marginBottom: 10 }}>
+                The Dotcast <span className="text-gradient-lime">Operating System</span>
+              </h2>
+              <p style={{ color: '#9CA3AF', maxWidth: 560, margin: '0 auto' }}>
+                Four non-negotiable standards that power every recording, edit, and guest conversation.
+              </p>
+            </div>
+
+            <div className="grid-2">
+              {[
+                {
+                  icon: Layers,
+                  title: 'Build, Don’t Just Talk',
+                  desc: 'Every guest is vetted for real-world proof of work—founders, engineers, and creators actively building.',
+                },
+                {
+                  icon: Clock,
+                  title: 'High-Retention Pacing',
+                  desc: 'Zero filler intros. Every minute is edited for clarity, emotional truth, and instant rewatch value.',
+                },
+                {
+                  icon: BookOpen,
+                  title: 'Playbook Extraction',
+                  desc: 'We distill 45-minute episodes into structured checklists and mental models you can apply immediately.',
+                },
+                {
+                  icon: Radio,
+                  title: 'Radical Authenticity',
+                  desc: 'No scripted PR answers. We ask the hard questions audiences actually want answered.',
+                },
+              ].map((os) => {
+                const Icon = os.icon;
+                return (
+                  <div key={os.title} className="lux-card" style={{ padding: 28 }}>
+                    <div
+                      style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: 14,
+                        background: 'rgba(163, 230, 53, 0.14)',
+                        border: '1px solid rgba(163, 230, 53, 0.35)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#A3E635',
+                        marginBottom: 18,
+                      }}
+                    >
+                      <Icon size={22} />
+                    </div>
+                    <h3 style={{ fontSize: '1.25rem', marginBottom: 8 }}>{os.title}</h3>
+                    <p style={{ color: '#9CA3AF', fontSize: '0.92rem', lineHeight: 1.6 }}>{os.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 8. CUSTOM GUEST RESEARCH AGENT TERMINAL (rajshamani.org Section 9) */}
+        <ResearchAgent lang={lang} />
+
+        {/* 9. COMMUNITY WALL + LEAVE A NOTE MODAL (rajshamani.org Section 10) */}
+        <CommunityWall lang={lang} />
+
+        {/* 10. DOWNLOADABLE RESOURCES BANNER & COLLABORATE (rajshamani.org Section 10 bottom) */}
+        <section id="playbooks" style={{ padding: '48px 0 96px', background: '#050505' }}>
+          <div className="container">
+            {/* Wide Downloadable Resources Banner */}
+            <div
+              className="lux-card"
+              style={{
+                padding: '32px 36px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 24,
+                marginBottom: 48,
+                border: '1px solid rgba(163, 230, 53, 0.3)',
+                background: 'linear-gradient(135deg, rgba(163, 230, 53, 0.08), rgba(10, 10, 10, 0.95))',
+              }}
+            >
+              <div style={{ maxWidth: 640 }}>
+                <div className="eyebrow" style={{ marginBottom: 8 }}>DOWNLOADABLE RESOURCES</div>
+                <h3 style={{ fontSize: '1.65rem', marginBottom: 8 }}>
+                  <span className="text-gradient-lime">Dotcast AI & Creator Playbooks</span>
+                </h3>
+                <p style={{ color: '#9CA3AF', fontSize: '0.94rem', lineHeight: 1.6 }}>
+                  {t.playbooks.subtitle}
+                </p>
+              </div>
+              <button onClick={() => setActivePlaybook(PLAYBOOKS[0])} className="btn-lime">
+                <BookOpen size={17} /> Preview Free Playbooks
+              </button>
+            </div>
+
+            {/* Suggest a Guest / Brand Partnership */}
+            <div id="suggest" className="lux-card" style={{ padding: 36 }}>
+              <div className="grid-2" style={{ alignItems: 'center' }}>
+                <div>
+                  <div className="eyebrow" style={{ marginBottom: 8 }}>{t.guest.eyebrow}</div>
+                  <h2 style={{ fontSize: '1.9rem', marginBottom: 10 }}>{t.guest.title}</h2>
+                  <p style={{ color: '#9CA3AF', fontSize: '0.94rem', lineHeight: 1.65, marginBottom: 22 }}>
+                    {t.guest.subtitle}
+                  </p>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="btn-outline">
+                      <Video size={16} color="#A3E635" /> YouTube Channel
+                    </a>
+                    <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noreferrer" className="btn-outline">
+                      <Globe size={16} /> Facebook Page
+                    </a>
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                    {[
+                      { id: 'guest', label: t.guest.tabGuest },
+                      { id: 'sponsor', label: t.guest.tabSponsor },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setFormTab(tab.id)}
+                        style={{
+                          flex: 1,
+                          padding: '10px 14px',
+                          borderRadius: 10,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontWeight: 700,
+                          fontSize: '0.85rem',
+                          background: formTab === tab.id ? '#A3E635' : 'rgba(255,255,255,0.06)',
+                          color: formTab === tab.id ? '#050505' : '#D1D5DB',
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {formSubmitted ? (
+                    <div
+                      style={{
+                        background: 'rgba(163, 230, 53, 0.12)',
+                        border: '1px solid rgba(163, 230, 53, 0.35)',
+                        borderRadius: 14,
+                        padding: 24,
+                        textAlign: 'center',
+                      }}
+                    >
+                      <CheckCircle2 size={30} color="#A3E635" style={{ marginBottom: 8 }} />
+                      <h4 style={{ fontSize: '1.1rem', marginBottom: 4 }}>{t.guest.successTitle}</h4>
+                      <p style={{ color: '#D1D5DB', fontSize: '0.88rem' }}>{t.guest.successMsg}</p>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleGuestSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                      <input
+                        type="text"
+                        required
+                        placeholder={t.guest.nameLabel}
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        style={inputStyle}
+                      />
+                      <input
+                        type="text"
+                        required
+                        placeholder={t.guest.guestLabel}
+                        value={formData.target}
+                        onChange={(e) => setFormData({ ...formData, target: e.target.value })}
+                        style={inputStyle}
+                      />
+                      <textarea
+                        rows={3}
+                        placeholder={t.guest.topicLabel}
+                        value={formData.reason}
+                        onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+                        style={{ ...inputStyle, resize: 'vertical' }}
+                      />
+                      <button type="submit" className="btn-lime" style={{ width: '100%' }}>
+                        <Send size={15} /> {t.guest.submitBtn}
+                      </button>
+                    </form>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* FOOTER */}
-      <footer
-        style={{
-          borderTop: '1px solid rgba(255,255,255,0.08)',
-          padding: '40px 0 96px',
-          background: '#000D1A',
-        }}
-      >
-        <div
-          className="container"
+        {/* 11. EDITORIAL PULL-QUOTE FOOTER (rajshamani.org Section 11) */}
+        <footer
           style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 20,
+            borderTop: '1px solid rgba(255,255,255,0.1)',
+            padding: '56px 24px 96px',
+            background: '#0f0f0f',
+            textAlign: 'center',
           }}
         >
-          <div>
-            <DotcastLogo size="md" />
-            <p style={{ color: '#64748B', fontSize: '0.84rem', marginTop: 8 }}>
-              Unfiltered Video Conversations on Business, Mindset & Growth • Dhaka
+          <div style={{ maxWidth: 700, margin: '0 auto' }}>
+            <div style={{ marginBottom: 20 }}>
+              <DotcastLogo size="md" />
+            </div>
+            <p
+              style={{
+                fontStyle: 'italic',
+                color: '#D1D5DB',
+                fontSize: '1.05rem',
+                lineHeight: 1.65,
+                marginBottom: 14,
+              }}
+            >
+              “You don’t need to know every answer on Day 1; you just need the courage to start asking better questions, every single week.”
             </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
-            <a
-              href={FACEBOOK_PAGE_URL}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: '#A3E635', textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600 }}
+            <div
+              style={{
+                color: '#A3E635',
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                letterSpacing: '0.18em',
+                marginBottom: 20,
+              }}
             >
-              Facebook ↗
-            </a>
-            <a
-              href={YOUTUBE_CHANNEL_URL}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: '#A3E635', textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600 }}
-            >
-              YouTube ↗
-            </a>
-            <a href="#episodes" style={{ color: '#94A3B8', textDecoration: 'none', fontSize: '0.88rem' }}>
-              Episodes
-            </a>
-            <a href="#playbooks" style={{ color: '#94A3B8', textDecoration: 'none', fontSize: '0.88rem' }}>
-              Playbooks
-            </a>
+              – DOTCAST STUDIO
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 20, fontSize: '0.84rem' }}>
+              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+                YouTube ↗
+              </a>
+              <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noreferrer" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+                Facebook ↗
+              </a>
+              <a href="#episodes" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+                Episodes
+              </a>
+              <a href="#research-agent" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+                Research Agent
+              </a>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
-      {/* EPISODE DETAIL & PLAYER MODAL */}
+      {/* EPISODE MODAL */}
       <EpisodeModal
         episode={selectedEpisode}
         onClose={() => setSelectedEpisode(null)}
@@ -1102,62 +1238,6 @@ export default function App() {
         isPlayingGlobal={playingEpisode?.id === selectedEpisode?.id && isPlaying}
         lang={lang}
       />
-
-      {/* JOURNAL READER MODAL */}
-      {activeJournal && (
-        <div
-          onClick={() => setActiveJournal(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 110,
-            background: 'rgba(0, 10, 22, 0.85)',
-            backdropFilter: 'blur(10px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="glass-card"
-            style={{ width: '100%', maxWidth: 620, padding: 32, position: 'relative' }}
-          >
-            <button
-              onClick={() => setActiveJournal(null)}
-              style={{
-                position: 'absolute',
-                top: 18,
-                right: 18,
-                background: 'rgba(255,255,255,0.08)',
-                border: 'none',
-                color: '#fff',
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <X size={16} />
-            </button>
-            <span style={{ color: '#A3E635', fontSize: '0.75rem', fontWeight: 800 }}>
-              {activeJournal.tag} • {activeJournal.readTime}
-            </span>
-            <h3 style={{ fontSize: '1.5rem', lineHeight: 1.3, marginTop: 8, marginBottom: 16 }}>
-              {activeJournal.title}
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, color: '#CBD5E1', lineHeight: 1.7, fontSize: '0.96rem' }}>
-              {activeJournal.body.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* PLAYBOOK PREVIEW MODAL */}
       {activePlaybook && (
@@ -1167,7 +1247,7 @@ export default function App() {
             position: 'fixed',
             inset: 0,
             zIndex: 110,
-            background: 'rgba(0, 10, 22, 0.85)',
+            background: 'rgba(0, 0, 0, 0.85)',
             backdropFilter: 'blur(10px)',
             display: 'flex',
             alignItems: 'center',
@@ -1177,8 +1257,8 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-card"
-            style={{ width: '100%', maxWidth: 540, padding: 28, position: 'relative' }}
+            className="lux-card"
+            style={{ width: '100%', maxWidth: 540, padding: 28, position: 'relative', background: '#0a0a0a' }}
           >
             <button
               onClick={() => setActivePlaybook(null)}
@@ -1204,7 +1284,7 @@ export default function App() {
               {activePlaybook.tag} • {activePlaybook.pages}
             </span>
             <h3 style={{ fontSize: '1.4rem', marginTop: 6, marginBottom: 10 }}>{activePlaybook.title}</h3>
-            <p style={{ color: '#94A3B8', fontSize: '0.92rem', marginBottom: 18 }}>{activePlaybook.desc}</p>
+            <p style={{ color: '#9CA3AF', fontSize: '0.92rem', marginBottom: 18 }}>{activePlaybook.desc}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 22 }}>
               {activePlaybook.bullets.map((b, i) => (
                 <div
@@ -1219,18 +1299,12 @@ export default function App() {
                   }}
                 >
                   <CheckCircle2 size={16} color="#A3E635" />
-                  <span style={{ fontSize: '0.9rem', color: '#E2E8F0' }}>{b}</span>
+                  <span style={{ fontSize: '0.9rem', color: '#E5E7EB' }}>{b}</span>
                 </div>
               ))}
             </div>
-            <a
-              href={FACEBOOK_PAGE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-lime"
-              style={{ width: '100%' }}
-            >
-              Get Full Guide on Our Facebook Page <ExternalLink size={15} />
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="btn-lime" style={{ width: '100%' }}>
+              Watch Related Episodes on YouTube <ExternalLink size={15} />
             </a>
           </div>
         </div>
@@ -1247,7 +1321,7 @@ export default function App() {
             width: 'calc(100% - 32px)',
             maxWidth: 720,
             zIndex: 90,
-            background: 'rgba(0, 24, 48, 0.94)',
+            background: 'rgba(10, 10, 10, 0.94)',
             backdropFilter: 'blur(18px)',
             border: '1px solid rgba(163, 230, 53, 0.4)',
             borderRadius: 16,
@@ -1256,7 +1330,7 @@ export default function App() {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 14,
-            boxShadow: '0 20px 50px rgba(0,0,0,0.65)',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
           }}
         >
           <div
@@ -1269,7 +1343,7 @@ export default function App() {
                 height: 38,
                 borderRadius: 10,
                 background: '#A3E635',
-                color: '#001830',
+                color: '#050505',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1283,7 +1357,7 @@ export default function App() {
                 style={{
                   fontSize: '0.86rem',
                   fontWeight: 700,
-                  color: '#F8FAFC',
+                  color: '#FFFFFF',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -1303,7 +1377,7 @@ export default function App() {
                 height: 36,
                 borderRadius: '50%',
                 background: '#A3E635',
-                color: '#001830',
+                color: '#050505',
                 border: 'none',
                 display: 'flex',
                 alignItems: 'center',
@@ -1311,7 +1385,7 @@ export default function App() {
                 cursor: 'pointer',
               }}
             >
-              {isPlaying ? <Pause size={16} fill="#001830" /> : <Play size={16} fill="#001830" />}
+              {isPlaying ? <Pause size={16} fill="#050505" /> : <Play size={16} fill="#050505" />}
             </button>
             <button
               onClick={() => {
@@ -1322,7 +1396,7 @@ export default function App() {
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#94A3B8',
+                color: '#9CA3AF',
                 cursor: 'pointer',
                 padding: 4,
               }}
@@ -1336,13 +1410,26 @@ export default function App() {
   );
 }
 
+const circleBtnStyle = {
+  width: 36,
+  height: 36,
+  borderRadius: '50%',
+  background: 'rgba(255,255,255,0.06)',
+  border: '1px solid rgba(255,255,255,0.14)',
+  color: '#FFFFFF',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+};
+
 const inputStyle = {
   width: '100%',
   padding: '13px 16px',
   borderRadius: 12,
-  background: 'rgba(0, 18, 36, 0.75)',
+  background: '#050505',
   border: '1px solid rgba(255, 255, 255, 0.14)',
-  color: '#F8FAFC',
+  color: '#FFFFFF',
   fontSize: '0.92rem',
   outline: 'none',
   fontFamily: 'inherit',
