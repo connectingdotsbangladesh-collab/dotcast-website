@@ -24,6 +24,7 @@ import EpisodeModal from './components/EpisodeModal';
 import {
   EPISODES,
   CLIPS,
+  JOURNAL_POSTS,
   PLAYBOOKS,
   CATEGORIES,
   TRANSLATIONS,
@@ -41,8 +42,9 @@ export default function App() {
   const [playingEpisode, setPlayingEpisode] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Playbook preview state
+  // Playbook & Journal preview state
   const [activePlaybook, setActivePlaybook] = useState(null);
+  const [activeJournal, setActiveJournal] = useState(null);
 
   // Guest / Sponsor form state
   const [formTab, setFormTab] = useState('guest');
@@ -95,14 +97,14 @@ export default function App() {
   };
 
   const marqueeTopics = [
-    'Ethical Business',
+    'Business & Strategy',
     'Youth Empowerment',
-    'Halal Branding',
+    'Ethical Branding',
     'Creator Economy',
-    'Tech & AI in Bangladesh',
+    'Tech & AI',
     'Founder Playbooks',
     'High-Agency Mindset',
-    'Connecting Dots BD',
+    'dotcast Originals',
   ];
 
   return (
@@ -176,12 +178,12 @@ export default function App() {
                   {t.hero.ctaPrimary}
                 </button>
                 <a
-                  href={FACEBOOK_PAGE_URL}
+                  href={YOUTUBE_CHANNEL_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-outline"
                 >
-                  <Globe size={17} />
+                  <Video size={17} />
                   {t.hero.ctaSecondary}
                 </a>
               </div>
@@ -263,7 +265,7 @@ export default function App() {
               >
                 <img
                   src="./dotcast-logo.jpg"
-                  alt="dotcast by Connecting Dots Bangladesh"
+                  alt="dotcast Video Podcast"
                   style={{
                     width: '100%',
                     height: 210,
@@ -357,6 +359,88 @@ export default function App() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* IMPACT METRICS BAR (Raj Shamani Style Authority Strip) */}
+      <section
+        style={{
+          borderTop: '1px solid rgba(255,255,255,0.08)',
+          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          background: 'rgba(0, 22, 44, 0.65)',
+          padding: '32px 0',
+        }}
+      >
+        <div
+          className="container"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: 24,
+            textAlign: 'center',
+          }}
+        >
+          {t.stats.map((st, idx) => (
+            <div key={idx}>
+              <div
+                style={{
+                  fontFamily: "'Space Grotesk', sans-serif",
+                  fontSize: 'clamp(1.8rem, 3vw, 2.4rem)',
+                  fontWeight: 700,
+                  color: '#A3E635',
+                  lineHeight: 1.1,
+                }}
+              >
+                {st.value}
+              </div>
+              <div style={{ color: '#94A3B8', fontSize: '0.86rem', fontWeight: 600, marginTop: 6 }}>
+                {st.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* PHILOSOPHY / ABOUT SECTION */}
+      <section id="about" style={{ padding: '84px 0 64px' }}>
+        <div className="container">
+          <div style={{ maxWidth: 680, marginBottom: 40 }}>
+            <div
+              style={{
+                color: '#A3E635',
+                fontWeight: 700,
+                fontSize: '0.8rem',
+                letterSpacing: '0.08em',
+                marginBottom: 8,
+              }}
+            >
+              {t.about.eyebrow}
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.6rem)', lineHeight: 1.18, marginBottom: 14 }}>
+              {t.about.title}
+            </h2>
+            <p style={{ color: '#94A3B8', fontSize: '1.02rem', lineHeight: 1.65 }}>{t.about.subtitle}</p>
+          </div>
+
+          <div className="grid-playbooks">
+            {t.about.pillars.map((pillar) => (
+              <div key={pillar.num} className="glass-card" style={{ padding: 28 }}>
+                <div
+                  style={{
+                    fontFamily: "'Space Grotesk', sans-serif",
+                    fontSize: '1.5rem',
+                    fontWeight: 700,
+                    color: '#A3E635',
+                    marginBottom: 14,
+                  }}
+                >
+                  {pillar.num}
+                </div>
+                <h3 style={{ fontSize: '1.22rem', marginBottom: 10 }}>{pillar.title}</h3>
+                <p style={{ color: '#94A3B8', fontSize: '0.92rem', lineHeight: 1.6 }}>{pillar.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -698,6 +782,52 @@ export default function App() {
         </div>
       </section>
 
+      {/* DOTCAST JOURNAL (Written Breakdowns) */}
+      <section id="journal" style={{ padding: '84px 0 36px' }}>
+        <div className="container">
+          <div style={{ marginBottom: 34 }}>
+            <div style={{ color: '#A3E635', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.08em', marginBottom: 8 }}>
+              {t.journal.eyebrow}
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', marginBottom: 8 }}>{t.journal.title}</h2>
+            <p style={{ color: '#94A3B8', maxWidth: 560 }}>{t.journal.subtitle}</p>
+          </div>
+
+          <div className="grid-playbooks">
+            {JOURNAL_POSTS.map((post) => (
+              <article
+                key={post.id}
+                onClick={() => setActiveJournal(post)}
+                className="glass-card"
+                style={{
+                  padding: 26,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                    <span style={{ color: '#A3E635', fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.05em' }}>
+                      {post.tag}
+                    </span>
+                    <span style={{ color: '#64748B', fontSize: '0.78rem' }}>{post.readTime}</span>
+                  </div>
+                  <h3 style={{ fontSize: '1.18rem', lineHeight: 1.38, marginBottom: 10 }}>{post.title}</h3>
+                  <p style={{ color: '#94A3B8', fontSize: '0.9rem', lineHeight: 1.55, marginBottom: 18 }}>
+                    {post.excerpt}
+                  </p>
+                </div>
+                <div style={{ color: '#A3E635', fontSize: '0.84rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  {t.journal.readMore} <ArrowUpRight size={15} />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* FREE PLAYBOOKS & RESOURCES */}
       <section id="playbooks" style={{ padding: '88px 0' }}>
         <div className="container">
@@ -861,25 +991,25 @@ export default function App() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
                 <a
-                  href={FACEBOOK_PAGE_URL}
+                  href={YOUTUBE_CHANNEL_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-lime"
                   style={{ width: '100%' }}
                 >
-                  <Globe size={18} />
-                  Connecting Dots Bangladesh — Facebook
+                  <Video size={18} />
+                  dotcast — Official YouTube Channel
                   <ExternalLink size={15} />
                 </a>
                 <a
-                  href={YOUTUBE_CHANNEL_URL}
+                  href={FACEBOOK_PAGE_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-outline"
                   style={{ width: '100%' }}
                 >
-                  <Video size={18} color="#A3E635" />
-                  dotcast — Official YouTube Channel
+                  <Globe size={18} color="#A3E635" />
+                  dotcast — Official Facebook Page
                   <ExternalLink size={15} />
                 </a>
               </div>
@@ -933,7 +1063,7 @@ export default function App() {
           <div>
             <DotcastLogo size="md" />
             <p style={{ color: '#64748B', fontSize: '0.84rem', marginTop: 8 }}>
-              A Flagship Video Podcast by <strong style={{ color: '#94A3B8' }}>Connecting Dots Bangladesh</strong> • Mirpur, Dhaka
+              Unfiltered Video Conversations on Business, Mindset & Growth • Dhaka
             </p>
           </div>
 
@@ -972,6 +1102,62 @@ export default function App() {
         isPlayingGlobal={playingEpisode?.id === selectedEpisode?.id && isPlaying}
         lang={lang}
       />
+
+      {/* JOURNAL READER MODAL */}
+      {activeJournal && (
+        <div
+          onClick={() => setActiveJournal(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 110,
+            background: 'rgba(0, 10, 22, 0.85)',
+            backdropFilter: 'blur(10px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-card"
+            style={{ width: '100%', maxWidth: 620, padding: 32, position: 'relative' }}
+          >
+            <button
+              onClick={() => setActiveJournal(null)}
+              style={{
+                position: 'absolute',
+                top: 18,
+                right: 18,
+                background: 'rgba(255,255,255,0.08)',
+                border: 'none',
+                color: '#fff',
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <X size={16} />
+            </button>
+            <span style={{ color: '#A3E635', fontSize: '0.75rem', fontWeight: 800 }}>
+              {activeJournal.tag} • {activeJournal.readTime}
+            </span>
+            <h3 style={{ fontSize: '1.5rem', lineHeight: 1.3, marginTop: 8, marginBottom: 16 }}>
+              {activeJournal.title}
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, color: '#CBD5E1', lineHeight: 1.7, fontSize: '0.96rem' }}>
+              {activeJournal.body.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* PLAYBOOK PREVIEW MODAL */}
       {activePlaybook && (

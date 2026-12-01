@@ -5,23 +5,53 @@ export const TRANSLATIONS = {
   en: {
     nav: {
       episodes: 'Episodes',
-      clips: 'Clips',
+      about: 'Philosophy',
+      journal: 'Journal',
       playbooks: 'Playbooks',
-      suggest: 'Suggest Guest',
-      watchFb: 'Watch on Facebook',
+      suggest: 'Collaborate',
+      watchYt: 'Watch on YouTube',
     },
     hero: {
-      badge: 'CONNECTING DOTS BANGLADESH • VIDEO PODCAST',
-      titleStart: 'Connecting the Dots Between ',
-      titleHighlight: 'Ideas, Ethics & Impact',
-      titleEnd: ' in Bangladesh.',
+      badge: 'NEW VIDEO EPISODES WEEKLY • DHAKA',
+      titleStart: 'Unfiltered Conversations on ',
+      titleHighlight: 'Business, Mindset & Growth',
+      titleEnd: '.',
       subtitle:
-        'Unfiltered conversations with founders, creators, and thinkers shaping the next wave of Bangladesh. Watch full video episodes, explore key takeaways, and download actionable playbooks.',
+        'dotcast brings you raw, long-form video conversations with founders, creators, and high-agency thinkers. Watch full episodes, read distilled insights, and apply proven playbooks.',
       ctaPrimary: 'Watch Latest Episode',
-      ctaSecondary: 'Follow on Facebook',
-      listenOn: 'Streaming across platforms:',
+      ctaSecondary: 'YouTube Channel',
+      listenOn: 'Stream dotcast everywhere:',
       featuredLabel: 'LATEST DROP',
       watchNow: 'Watch & Takeaways',
+    },
+    stats: [
+      { value: '500K+', label: 'Video & Reel Views' },
+      { value: '25+', label: 'Deep-Dive Episodes' },
+      { value: '45 Min+', label: 'Avg. Uncut Conversations' },
+      { value: 'Weekly', label: 'New Studio Drops' },
+    ],
+    about: {
+      eyebrow: 'THE PHILOSOPHY',
+      title: 'Not Just Another Talk Show. A Playbook for Builders.',
+      subtitle:
+        'Inspired by the world’s sharpest creator-led podcasts, dotcast exists to bridge the gap between ambition and execution—through honest stories, zero fluff, and real-world frameworks.',
+      pillars: [
+        {
+          num: '01',
+          title: 'Raw & Unscripted',
+          desc: 'No PR-polished answers. We dig into the real failures, unit economics, and turning points behind every guest’s journey.',
+        },
+        {
+          num: '02',
+          title: 'Action Over Hype',
+          desc: 'Every conversation is paired with structured key takeaways, chapters, and downloadable frameworks you can use immediately.',
+        },
+        {
+          num: '03',
+          title: 'Built for the Next Wave',
+          desc: 'Conversations tailored for ambitious youth, founders, and creators building from Bangladesh for the world.',
+        },
+      ],
     },
     vault: {
       eyebrow: 'THE EPISODE VAULT',
@@ -34,58 +64,94 @@ export const TRANSLATIONS = {
     clips: {
       eyebrow: 'DOTCAST SHORTS',
       title: '60-Second Mindset Shifts',
-      subtitle: 'High-impact moments cut straight from the studio for Facebook Reels & YouTube Shorts.',
+      subtitle: 'High-impact moments cut straight from the studio for YouTube Shorts & Facebook Reels.',
+    },
+    journal: {
+      eyebrow: 'DOTCAST JOURNAL',
+      title: 'Written Breakdowns & Essays',
+      subtitle: '2-minute reads distilling the sharpest mental models from our studio conversations.',
+      readMore: 'Read Breakdown',
     },
     playbooks: {
       eyebrow: 'FREE RESOURCES',
       title: 'Dotcast Playbooks & Guides',
-      subtitle: 'Distilled frameworks from our guests—zero fluff, built for Bangladeshi builders.',
+      subtitle: 'Distilled frameworks from our guests—zero fluff, built for action.',
       readGuide: 'Preview Playbook',
     },
     guest: {
-      eyebrow: 'BE PART OF THE SHOW',
-      title: 'Suggest a Guest or Collaborate',
+      eyebrow: 'WORK WITH DOTCAST',
+      title: 'Suggest a Guest or Brand Partnership',
       subtitle:
-        'Who should sit across the mic next? Nominate a founder, creator, or changemaker—or partner with Connecting Dots Bangladesh.',
+        'Who should sit across the mic next? Nominate a founder, creator, or thinker—or reach out for sponsorships and studio collaborations.',
       tabGuest: 'Suggest a Guest',
-      tabSponsor: 'Brand Collaboration',
+      tabSponsor: 'Brand Partnership',
       nameLabel: 'Your Name',
       guestLabel: 'Guest Name / Brand Name',
-      topicLabel: 'Why should we invite them? / Collaboration Idea',
-      submitBtn: 'Send Nomination',
-      successTitle: 'Dots Connected!',
-      successMsg: 'Thank you! Our Connecting Dots Bangladesh producer team has received your submission.',
+      topicLabel: 'Why should we invite them? / Partnership Idea',
+      submitBtn: 'Send Inquiry',
+      successTitle: 'Submission Received!',
+      successMsg: 'Thank you! The dotcast production team has received your message.',
     },
     community: {
-      eyebrow: 'JOIN THE MOVEMENT',
+      eyebrow: 'JOIN THE COMMUNITY',
       title: 'Never Miss an Episode Drop',
       subtitle:
-        'Follow our official Facebook page for full video episodes, behind-the-scenes studio clips, and weekly takeaways.',
+        'Subscribe on YouTube and follow our Facebook page for full video episodes, studio clips, and weekly takeaways.',
       emailPlaceholder: 'Enter your email for weekly episode notes...',
-      subscribeBtn: 'Get Episode Notes',
-      subscribedMsg: 'You are in! Weekly Dotcast takeaways are headed your way.',
+      subscribeBtn: 'Get Weekly Notes',
+      subscribedMsg: 'You are in! Weekly dotcast takeaways are headed your way.',
     },
   },
   bn: {
     nav: {
       episodes: 'এপিসোড',
-      clips: 'ক্লিপস',
+      about: 'দর্শন',
+      journal: 'জার্নাল',
       playbooks: 'প্লেবুক',
-      suggest: 'অতিথি প্রস্তাব',
-      watchFb: 'ফেসবুকে দেখুন',
+      suggest: 'কোলাবোরেট',
+      watchYt: 'ইউটিউবে দেখুন',
     },
     hero: {
-      badge: 'কানেক্টিং ডটস বাংলাদেশ • ভিডিও পডকাস্ট',
-      titleStart: 'বাংলাদেশের ',
-      titleHighlight: 'আইডিয়া, নৈতিকতা ও ইমপ্যাক্টের',
-      titleEnd: ' মাঝে ডট কানেক্ট করছি।',
+      badge: 'প্রতি সপ্তাহে নতুন ভিডিও এপিসোড • ঢাকা',
+      titleStart: 'ব্যবসা, মাইন্ডসেট ও গ্রোথ নিয়ে ',
+      titleHighlight: 'খোলামেলা ও গভীর আলোচনা',
+      titleEnd: '।',
       subtitle:
-        'দেশের উদ্যোক্তা, ক্রিয়েটর এবং চিন্তাবিদদের সাথে খোলামেলা আড্ডা। দেখুন ফুল ভিডিও এপিসোড, পড়ুন মূল শিক্ষণীয় বিষয় এবং ডাউনলোড করুন ফ্রি প্লেবুক।',
+        'দেশের উদ্যোক্তা, ক্রিয়েটর এবং চিন্তাবিদদের সাথে আনফিল্টার্ড ভিডিও আড্ডা। দেখুন ফুল ভিডিও এপিসোড, পড়ুন মূল শিক্ষণীয় বিষয় এবং ডাউনলোড করুন প্র্যাকটিক্যাল প্লেবুক।',
       ctaPrimary: 'সর্বশেষ এপিসোড দেখুন',
-      ctaSecondary: 'ফেসবুকে ফলো করুন',
-      listenOn: 'যেসব প্ল্যাটফর্মে পাচ্ছেন:',
+      ctaSecondary: 'ইউটিউব চ্যানেল',
+      listenOn: 'যেসব প্ল্যাটফর্মে দেখবেন:',
       featuredLabel: 'নতুন এপিসোড',
       watchNow: 'ভিডিও ও সামারি দেখুন',
+    },
+    stats: [
+      { value: '৫০০K+', label: 'ভিডিও ও রিলস ভিউ' },
+      { value: '২৫+', label: 'গভীর আলোচনা' },
+      { value: '৪৫ মি.+', label: 'আনকাট কনভার্সেশন' },
+      { value: 'সাপ্তাহিক', label: 'নতুন স্টুডিও ড্রপ' },
+    ],
+    about: {
+      eyebrow: 'আমাদের দর্শন',
+      title: 'শুধু একটি টক শো নয়—এটি বিল্ডারদের জন্য একটি প্লেবুক।',
+      subtitle:
+        'কোনো মুখস্থ বা সাজানো উত্তর নয়—dotcast তৈরি হয়েছে বাস্তব অভিজ্ঞতা, ব্যর্থতা থেকে শেখা এবং কার্যকর ফ্রেমওয়ার্ক সবার মাঝে ছড়িয়ে দিতে।',
+      pillars: [
+        {
+          num: '০১',
+          title: 'বাস্তব ও আনস্ক্রিপ্টেড',
+          desc: 'পিআর-পলিশড কথার বাইরে গিয়ে প্রতিটি অতিথির আসল সংগ্রাম, ভুল এবং টার্নিং পয়েন্টগুলো তুলে ধরা হয়।',
+        },
+        {
+          num: '০২',
+          title: 'হাইপ নয়, অ্যাকশন',
+          desc: 'প্রতিটি এপিসোডের সাথে থাকছে সাজানো Key Takeaways, চ্যাপ্টার এবং ডাউনলোডযোগ্য প্লেবুক।',
+        },
+        {
+          num: '০৩',
+          title: 'নতুন প্রজন্মের জন্য',
+          desc: 'বাংলাদেশের উচ্চাকাঙ্ক্ষী তরুণ, উদ্যোক্তা এবং ক্রিয়েটরদের বাস্তব উন্নতির কথা মাথায় রেখে প্রতিটি আলোচনা।',
+        },
+      ],
     },
     vault: {
       eyebrow: 'এপিসোড ভল্ট',
@@ -98,33 +164,39 @@ export const TRANSLATIONS = {
     clips: {
       eyebrow: 'ডট কাস্ট শর্টস',
       title: '৬০ সেকেন্ডের পাওয়ার ক্লিপস',
-      subtitle: 'স্টুডিওর সেরা মুহূর্তগুলো সরাসরি ফেসবুক রিলস ও শর্টস ফরম্যাটে।',
+      subtitle: 'স্টুডিওর সেরা মুহূর্তগুলো সরাসরি ইউটিউব শর্টস ও ফেসবুক রিলস ফরম্যাটে।',
+    },
+    journal: {
+      eyebrow: 'ডট কাস্ট জার্নাল',
+      title: 'লিখিত বিশ্লেষণ ও মূল পাঠ',
+      subtitle: 'আমাদের পডকাস্টের সেরা আইডিয়াগুলো ২ মিনিটে পড়ার উপযোগী আর্টিকেল আকারে।',
+      readMore: 'বিস্তারিত পড়ুন',
     },
     playbooks: {
       eyebrow: 'ফ্রি রিসোর্স',
       title: 'ডট কাস্ট প্লেবুক ও গাইড',
-      subtitle: 'অতিথিদের অভিজ্ঞতা থেকে তৈরি প্র্যাকটিক্যাল গাইডলাইন—বাংলাদেশের তরুণদের জন্য।',
+      subtitle: 'অতিথিদের অভিজ্ঞতা থেকে তৈরি প্র্যাকটিক্যাল গাইডলাইন—সরাসরি কাজে লাগানোর মতো।',
       readGuide: 'প্লেবুক দেখুন',
     },
     guest: {
       eyebrow: 'আমাদের সাথে যুক্ত হোন',
-      title: 'অতিথি প্রস্তাব করুন অথবা কোলাবোরেট করুন',
+      title: 'অতিথি প্রস্তাব অথবা ব্র্যান্ড পার্টনারশিপ',
       subtitle:
         'পরবর্তী এপিসোডে কাকে দেখতে চান? কোনো উদ্যোক্তা বা ক্রিয়েটরের নাম সাজেস্ট করুন অথবা স্পনসরশিপের জন্য যোগাযোগ করুন।',
       tabGuest: 'অতিথি প্রস্তাব',
-      tabSponsor: 'ব্র্যান্ড কোলাবোরেশন',
+      tabSponsor: 'ব্র্যান্ড পার্টনারশিপ',
       nameLabel: 'আপনার নাম',
       guestLabel: 'অতিথির নাম / ব্র্যান্ডের নাম',
       topicLabel: 'কেন তাকে আমন্ত্রণ জানানো উচিত? / আপনার আইডিয়া',
       submitBtn: 'প্রস্তাব পাঠান',
       successTitle: 'ধন্যবাদ! তথ্য পৌঁছে গেছে',
-      successMsg: 'কানেক্টিং ডটস বাংলাদেশের প্রোডাকশন টিম আপনার প্রস্তাবটি রিভিউ করবে।',
+      successMsg: 'dotcast প্রোডাকশন টিম আপনার প্রস্তাবটি রিভিউ করবে।',
     },
     community: {
       eyebrow: 'কমিউনিটিতে যোগ দিন',
       title: 'কোনো এপিসোড মিস করবেন না',
       subtitle:
-        'ফুল ভিডিও এপিসোড, বিহাইন্ড দ্য সিনস এবং সাপ্তাহিক আপডেট পেতে আমাদের অফিশিয়াল ফেসবুক পেইজে ফলো দিন।',
+        'ফুল ভিডিও এপিসোড, স্টুডিও ক্লিপস এবং সাপ্তাহিক আপডেট পেতে আমাদের ইউটিউব চ্যানেল ও ফেসবুক পেইজে যুক্ত থাকুন।',
       emailPlaceholder: 'সাপ্তাহিক এপিসোড নোট পেতে ইমেইল দিন...',
       subscribeBtn: 'সাবস্ক্রাইব করুন',
       subscribedMsg: 'সফল হয়েছে! প্রতি সপ্তাহে নতুন এপিসোডের নোট পৌঁছে যাবে।',
@@ -153,22 +225,22 @@ export const EPISODES = [
     date: 'Nov 2026',
     featured: true,
     accent: '#A3E635',
-    hook: 'Why halal, transparent marketing outperforms clickbait in the long run—and how young Bangladeshi founders can scale with integrity.',
+    hook: 'Why transparent, value-driven marketing outperforms clickbait in the long run—and how young founders can scale with integrity.',
     facebookUrl: FACEBOOK_PAGE_URL,
     takeaways: [
-      'Trust is the highest-margin currency in Bangladesh’s digital market; short-term hype destroys long-term retention.',
+      'Trust is the highest-margin currency in the digital market; short-term hype destroys long-term retention.',
       'How to structure ethical pricing and transparent storytelling for Gen-Z consumers.',
-      'The 3-step "Connecting Dots" framework for turning a service agency into a media-first brand.',
-      'Why local community building on Facebook outperforms cold ad spend in 2026.',
+      'The 3-step framework for turning a service business into a media-first brand.',
+      'Why organic community building outperforms cold ad spend in 2026.',
     ],
     chapters: [
-      { time: '00:00', seconds: 0, label: 'Why we launched Dotcast in Mirpur' },
+      { time: '00:00', seconds: 0, label: 'Why we launched dotcast' },
       { time: '08:15', seconds: 495, label: 'The myth of unethical growth hacking' },
-      { time: '19:40', seconds: 1180, label: 'Halal branding & consumer psychology' },
-      { time: '34:10', seconds: 2050, label: 'Advice for 20-year-old Bangladeshi founders' },
+      { time: '19:40', seconds: 1180, label: 'Value-driven branding & consumer psychology' },
+      { time: '34:10', seconds: 2050, label: 'Advice for 20-year-old founders' },
     ],
     quote:
-      'You don’t need to copy Silicon Valley blindly. When you connect local values with world-class execution, you become unstoppable.',
+      'You don’t need to copy Silicon Valley blindly. When you connect strong values with world-class execution, you become unstoppable.',
   },
   {
     id: 'ep-02',
@@ -188,7 +260,7 @@ export const EPISODES = [
     takeaways: [
       'Solve a painful local workflow first—global users often share the exact same bottleneck.',
       'Shipping ugly v1s in 14 days beats perfecting architecture for 6 months.',
-      'How Bangladeshi engineers can position themselves as product thinkers, not just outsource coders.',
+      'How engineers can position themselves as product thinkers, not just outsource coders.',
     ],
     chapters: [
       { time: '00:00', seconds: 0, label: 'The first failed startup' },
@@ -197,7 +269,7 @@ export const EPISODES = [
       { time: '43:00', seconds: 2580, label: 'Rapid fire: Tech stack & habits' },
     ],
     quote:
-      'Bangladesh doesn’t have a talent problem; we have a distribution and storytelling problem. Fix those two, and the world buys from Dhaka.',
+      'We don’t have a talent problem; we have a distribution and storytelling problem. Fix those two, and the world buys from you.',
   },
   {
     id: 'ep-03',
@@ -212,11 +284,11 @@ export const EPISODES = [
     date: 'Oct 2026',
     featured: false,
     accent: '#A3E635',
-    hook: 'Stop chasing viral algorithms. Learn how to build a loyal 10,000-person audience on Facebook & YouTube that funds your creative studio.',
+    hook: 'Stop chasing viral algorithms. Learn how to build a loyal 10,000-person audience on YouTube & Facebook that funds your creative studio.',
     facebookUrl: FACEBOOK_PAGE_URL,
     takeaways: [
       'Why multi-camera podcasting builds 10x deeper authority than 15-second trend dances.',
-      'The exact lighting, audio, and pacing setup for high-retention Bangladeshi video podcasts.',
+      'The exact lighting, audio, and pacing setup for high-retention video podcasts.',
       'Monetization beyond AdSense: brand retainers, digital products, and community memberships.',
     ],
     chapters: [
@@ -231,7 +303,7 @@ export const EPISODES = [
   {
     id: 'ep-04',
     number: 'EP. 04',
-    title: 'Unlearning Mediocrity: Why Bangladeshi Youth Need High-Agency Thinking',
+    title: 'Unlearning Mediocrity: Why Youth Need High-Agency Thinking',
     titleBn: 'গৎবাঁধা চিন্তা ভেঙে তরুণদের হাই-এজেন্সি মাইন্ডসেট গড়ার উপায়',
     guest: 'Dr. Farhan Chowdhury',
     guestRole: 'Youth Mentor & Leadership Educator',
@@ -241,7 +313,7 @@ export const EPISODES = [
     date: 'Oct 2026',
     featured: false,
     accent: '#FACC15',
-    hook: 'Breaking out of the degree-only trap: how to build proof-of-work, communication mastery, and spiritual grounding in your 20s.',
+    hook: 'Breaking out of the degree-only trap: how to build proof-of-work, communication mastery, and purpose-driven discipline in your 20s.',
     facebookUrl: FACEBOOK_PAGE_URL,
     takeaways: [
       'High agency means treating every obstacle as a puzzle rather than waiting for permission.',
@@ -255,7 +327,7 @@ export const EPISODES = [
       { time: '44:50', seconds: 2690, label: 'Daily routines for clarity' },
     ],
     quote:
-      'No one is coming to hand you a roadmap. Draw the first dot yourself, and start connecting.',
+      'No one is coming to hand you a roadmap. Take ownership of your first step, and figure it out as you build.',
   },
   {
     id: 'ep-05',
@@ -274,7 +346,7 @@ export const EPISODES = [
     facebookUrl: FACEBOOK_PAGE_URL,
     takeaways: [
       'Cash-on-delivery return rates can make or break your brand—here is how to cut RTO by 40%.',
-      'Why unboxing experience and after-sales WhatsApp support create word-of-mouth flywheels.',
+      'Why unboxing experience and after-sales support create word-of-mouth flywheels.',
       'Unit economics every first-time founder must calculate before boosting a single post.',
     ],
     chapters: [
@@ -298,17 +370,17 @@ export const EPISODES = [
     date: 'Sep 2026',
     featured: false,
     accent: '#A78BFA',
-    hook: 'Why most local apps confuse users—and how empathy-driven UI/UX unlocks massive adoption across Tier-2 cities in Bangladesh.',
+    hook: 'Why most local apps confuse users—and how empathy-driven UI/UX unlocks massive adoption across every city.',
     facebookUrl: FACEBOOK_PAGE_URL,
     takeaways: [
-      'Design for a smartphone on 3G in Rajshahi, not just a MacBook Pro in Gulshan.',
+      'Design for a smartphone on 3G anywhere in the country, not just a high-end laptop.',
       'Bilingual typography matters: pairing Bangla & English cleanly builds instant credibility.',
       'How micro-interactions turn boring forms into delightful experiences.',
     ],
     chapters: [
       { time: '00:00', seconds: 0, label: 'Why good design is invisible' },
       { time: '13:45', seconds: 825, label: 'Testing prototypes with real users' },
-      { time: '27:30', seconds: 1650, label: 'The future of Bangladeshi UX' },
+      { time: '27:30', seconds: 1650, label: 'The future of product UX' },
     ],
     quote:
       'If a user needs a tutorial to use your app, the design has already failed.',
@@ -350,28 +422,65 @@ export const CLIPS = [
   },
 ];
 
+export const JOURNAL_POSTS = [
+  {
+    id: 'j-1',
+    tag: 'CAREER & MINDSET',
+    readTime: '2 min read',
+    title: 'The Job Trap: Why Waiting for Permission Kills Your 20s',
+    excerpt: 'Most graduates optimize for safe credentials instead of undeniable proof-of-work. Here is how to flip the script.',
+    body: [
+      'Across our conversations on dotcast, one pattern repeats with every self-made guest: none of them waited for a perfect title before starting.',
+      'Whether you are learning video editing, building an AI micro-tool, or launching a small D2C brand, your first 10 public projects teach you more than 100 hours of passive theory.',
+      'Start small, document your process publicly, and let your work become your resume.',
+    ],
+  },
+  {
+    id: 'j-2',
+    tag: 'BRANDING',
+    readTime: '3 min read',
+    title: 'Why Trust Beats Viral Clickbait Every Single Time',
+    excerpt: 'Hype gets you a spike for 48 hours. Integrity builds a brand customers defend for 5 years.',
+    body: [
+      'In a noisy feed, it is tempting to exaggerate claims just to win a click. But modern audiences—especially Gen-Z—spot inauthenticity within seconds.',
+      'Ethical marketing is not just morally right; it is the highest-ROI strategy in 2026 because word-of-mouth referrals cost zero ad spend.',
+    ],
+  },
+  {
+    id: 'j-3',
+    tag: 'CREATOR ECONOMY',
+    readTime: '2 min read',
+    title: '1,000 True Listeners vs. 1,000,000 Random Views',
+    excerpt: 'Why long-form video podcasts build deeper authority and monetization than short trend clips alone.',
+    body: [
+      'Short-form reels are incredible for discovery—they introduce strangers to your voice. Long-form podcasts are where strangers turn into a loyal community.',
+      'When someone spends 45 minutes listening to your guest’s story, they don’t just consume content; they trust your platform.',
+    ],
+  },
+];
+
 export const PLAYBOOKS = [
   {
     id: 'pb-1',
     tag: 'BRANDING',
-    title: 'The Ethical Brand & Halal Marketing Playbook',
+    title: 'The Ethical Brand & High-Trust Marketing Playbook',
     pages: '18 Pages • PDF',
-    desc: 'A practical checklist from Connecting Dots Bangladesh on building high-trust campaigns without deceptive hooks.',
+    desc: 'A practical checklist on building high-trust campaigns without deceptive hooks or clickbait.',
     bullets: [
       '5-Point Ethical Copywriting Audit',
-      'Trust Signals for Bangladeshi E-Commerce',
+      'Trust Signals for E-Commerce Brands',
       'Community-First Launch Calendar',
     ],
   },
   {
     id: 'pb-2',
     tag: 'PODCASTING',
-    title: 'The Dotcast Studio & Content Repurposing Guide',
+    title: 'The Studio & Content Repurposing Guide',
     pages: '14 Pages • PDF',
-    desc: 'How we turn 1 long-form video podcast into 12+ Facebook Reels, carousels, and high-converting posts.',
+    desc: 'How to turn 1 long-form video podcast into 12+ Shorts, Reels, and high-converting posts.',
     bullets: [
       '2-Camera & Mic Setup on a Smart Budget',
-      'Hook Formulas for Bangladeshi Facebook Reels',
+      'Hook Formulas for YouTube Shorts & Reels',
       'Guest Prep & Question Framework',
     ],
   },
@@ -380,7 +489,7 @@ export const PLAYBOOKS = [
     tag: 'CAREER',
     title: 'High-Agency Youth Roadmap (2026 Edition)',
     pages: '22 Pages • PDF',
-    desc: 'How students and young professionals in Dhaka can build undeniable proof-of-work in 90 days.',
+    desc: 'How students and young professionals can build undeniable proof-of-work in 90 days.',
     bullets: [
       'Building a Public Portfolio in 4 Weekends',
       'Cold Outreach Templates That Actually Work',

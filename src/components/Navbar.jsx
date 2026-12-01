@@ -1,6 +1,6 @@
 import { Mic, ExternalLink, Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { FACEBOOK_PAGE_URL } from '../data/episodes';
+import { YOUTUBE_CHANNEL_URL } from '../data/episodes';
 
 export function DotcastLogo({ size = 'md' }) {
   const fontSize = size === 'lg' ? '2rem' : '1.45rem';
@@ -71,19 +71,6 @@ export default function Navbar({ lang, setLang, t }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <DotcastLogo />
-          <span
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              color: '#94A3B8',
-              borderLeft: '1px solid rgba(255,255,255,0.15)',
-              paddingLeft: 10,
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase',
-            }}
-          >
-            Connecting Dots BD
-          </span>
         </div>
 
         {/* Desktop Nav */}
@@ -91,15 +78,18 @@ export default function Navbar({ lang, setLang, t }) {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 28,
+            gap: 26,
           }}
           className="desktop-nav"
         >
+          <a href="#about" className="nav-link">
+            {t.nav.about}
+          </a>
           <a href="#episodes" className="nav-link">
             {t.nav.episodes}
           </a>
-          <a href="#clips" className="nav-link">
-            {t.nav.clips}
+          <a href="#journal" className="nav-link">
+            {t.nav.journal}
           </a>
           <a href="#playbooks" className="nav-link">
             {t.nav.playbooks}
@@ -134,13 +124,13 @@ export default function Navbar({ lang, setLang, t }) {
           </button>
 
           <a
-            href={FACEBOOK_PAGE_URL}
+            href={YOUTUBE_CHANNEL_URL}
             target="_blank"
             rel="noreferrer"
             className="btn-lime desktop-cta"
             style={{ padding: '9px 18px', fontSize: '0.85rem' }}
           >
-            <span>{t.nav.watchFb}</span>
+            <span>{t.nav.watchYt}</span>
             <ExternalLink size={14} />
           </a>
 
@@ -175,11 +165,14 @@ export default function Navbar({ lang, setLang, t }) {
             background: '#00152B',
           }}
         >
+          <a href="#about" onClick={() => setMobileOpen(false)} className="nav-link">
+            {t.nav.about}
+          </a>
           <a href="#episodes" onClick={() => setMobileOpen(false)} className="nav-link">
             {t.nav.episodes}
           </a>
-          <a href="#clips" onClick={() => setMobileOpen(false)} className="nav-link">
-            {t.nav.clips}
+          <a href="#journal" onClick={() => setMobileOpen(false)} className="nav-link">
+            {t.nav.journal}
           </a>
           <a href="#playbooks" onClick={() => setMobileOpen(false)} className="nav-link">
             {t.nav.playbooks}
@@ -188,13 +181,13 @@ export default function Navbar({ lang, setLang, t }) {
             {t.nav.suggest}
           </a>
           <a
-            href={FACEBOOK_PAGE_URL}
+            href={YOUTUBE_CHANNEL_URL}
             target="_blank"
             rel="noreferrer"
             className="btn-lime"
             style={{ width: '100%' }}
           >
-            {t.nav.watchFb} <ExternalLink size={15} />
+            {t.nav.watchYt} <ExternalLink size={15} />
           </a>
         </div>
       )}
