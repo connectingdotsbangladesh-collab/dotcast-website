@@ -28,6 +28,7 @@ import {
   CATEGORIES,
   TRANSLATIONS,
   FACEBOOK_PAGE_URL,
+  YOUTUBE_CHANNEL_URL,
 } from './data/episodes';
 
 export default function App() {
@@ -202,7 +203,7 @@ export default function App() {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {[
                     { name: 'Facebook Video', icon: Globe, href: FACEBOOK_PAGE_URL, primary: true },
-                    { name: 'YouTube', icon: Video, href: '#episodes' },
+                    { name: 'YouTube', icon: Video, href: YOUTUBE_CHANNEL_URL, primary: true },
                     { name: 'Spotify', icon: Radio, href: '#episodes' },
                     { name: 'Apple Podcasts', icon: Headphones, href: '#episodes' },
                   ].map((plat) => {
@@ -858,17 +859,30 @@ export default function App() {
                 {t.community.subtitle}
               </p>
 
-              <a
-                href={FACEBOOK_PAGE_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-lime"
-                style={{ width: '100%', marginBottom: 24 }}
-              >
-                <Globe size={18} />
-                Connecting Dots Bangladesh — Official Page
-                <ExternalLink size={15} />
-              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+                <a
+                  href={FACEBOOK_PAGE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-lime"
+                  style={{ width: '100%' }}
+                >
+                  <Globe size={18} />
+                  Connecting Dots Bangladesh — Facebook
+                  <ExternalLink size={15} />
+                </a>
+                <a
+                  href={YOUTUBE_CHANNEL_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-outline"
+                  style={{ width: '100%' }}
+                >
+                  <Video size={18} color="#A3E635" />
+                  dotcast — Official YouTube Channel
+                  <ExternalLink size={15} />
+                </a>
+              </div>
 
               <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 22 }}>
                 {subscribed ? (
@@ -923,14 +937,22 @@ export default function App() {
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
             <a
               href={FACEBOOK_PAGE_URL}
               target="_blank"
               rel="noreferrer"
               style={{ color: '#A3E635', textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600 }}
             >
-              Facebook Page ↗
+              Facebook ↗
+            </a>
+            <a
+              href={YOUTUBE_CHANNEL_URL}
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: '#A3E635', textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600 }}
+            >
+              YouTube ↗
             </a>
             <a href="#episodes" style={{ color: '#94A3B8', textDecoration: 'none', fontSize: '0.88rem' }}>
               Episodes

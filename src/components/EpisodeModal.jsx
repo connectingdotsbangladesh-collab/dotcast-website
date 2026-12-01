@@ -11,6 +11,7 @@ import {
   Check,
   Sparkles,
 } from 'lucide-react';
+import { YOUTUBE_CHANNEL_URL } from '../data/episodes';
 
 export default function EpisodeModal({ episode, onClose, onPlayChange, isPlayingGlobal, lang }) {
   const [activeTab, setActiveTab] = useState('takeaways');
@@ -201,7 +202,16 @@ export default function EpisodeModal({ episode, onClose, onPlayChange, isPlaying
                 className="btn-lime"
                 style={{ padding: '8px 16px', fontSize: '0.82rem' }}
               >
-                Watch Full Video on Facebook <ExternalLink size={14} />
+                Facebook <ExternalLink size={14} />
+              </a>
+              <a
+                href={YOUTUBE_CHANNEL_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-outline"
+                style={{ padding: '8px 14px', fontSize: '0.82rem' }}
+              >
+                YouTube <ExternalLink size={14} />
               </a>
             </div>
           </div>

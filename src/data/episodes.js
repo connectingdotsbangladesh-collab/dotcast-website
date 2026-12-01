@@ -1,4 +1,5 @@
 export const FACEBOOK_PAGE_URL = 'https://www.facebook.com/profile.php?id=61580332296566';
+export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@Dotcast-b1x';
 
 export const TRANSLATIONS = {
   en: {
