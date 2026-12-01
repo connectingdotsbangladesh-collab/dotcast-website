@@ -340,10 +340,27 @@ export default function App() {
                         transform: isHovered ? 'translateY(-4px)' : 'none',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                      <div
+                        style={{
+                          position: 'relative',
+                          borderRadius: 12,
+                          overflow: 'hidden',
+                          marginBottom: 12,
+                          aspectRatio: '16 / 9',
+                          background: '#050505',
+                        }}
+                      >
+                        <img
+                          src={ep.thumbnail}
+                          alt={ep.title}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
                         <span
                           style={{
-                            fontSize: '0.7rem',
+                            position: 'absolute',
+                            top: 8,
+                            left: 8,
+                            fontSize: '0.68rem',
                             fontWeight: 800,
                             color: '#050505',
                             background: '#A3E635',
@@ -353,13 +370,26 @@ export default function App() {
                         >
                           {ep.number}
                         </span>
-                        <span style={{ fontSize: '0.74rem', color: '#9CA3AF' }}>{ep.duration}</span>
+                        <span
+                          style={{
+                            position: 'absolute',
+                            bottom: 8,
+                            right: 8,
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            color: '#FFFFFF',
+                            background: 'rgba(0,0,0,0.78)',
+                            padding: '2px 7px',
+                            borderRadius: 6,
+                          }}
+                        >
+                          {ep.duration}
+                        </span>
                       </div>
-                      <div style={{ fontWeight: 700, fontSize: '1rem', color: '#FFFFFF', marginBottom: 3 }}>
-                        {ep.guest}
+                      <div style={{ fontSize: '0.74rem', color: '#A3E635', fontWeight: 700, marginBottom: 4 }}>
+                        {ep.category}
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#A3E635', marginBottom: 8 }}>{ep.guestRole}</div>
-                      <div style={{ fontSize: '0.82rem', color: '#9CA3AF', lineHeight: 1.45 }}>
+                      <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#FFFFFF', lineHeight: 1.45 }}>
                         {lang === 'bn' ? ep.titleBn : ep.title}
                       </div>
                     </div>
@@ -810,65 +840,75 @@ export default function App() {
                   <div>
                     <div
                       style={{
-                        height: 144,
+                        aspectRatio: '16 / 9',
                         borderRadius: 16,
-                        background: `radial-gradient(circle at 80% 20%, ${ep.accent}28, transparent 60%), #0a0a0a`,
+                        overflow: 'hidden',
                         border: '1px solid rgba(255,255,255,0.08)',
-                        padding: 16,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
                         marginBottom: 16,
+                        position: 'relative',
+                        background: '#0a0a0a',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span
-                          style={{
-                            fontSize: '0.72rem',
-                            fontWeight: 800,
-                            color: '#050505',
-                            background: '#A3E635',
-                            padding: '3px 10px',
-                            borderRadius: 999,
-                          }}
-                        >
-                          {ep.number}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', color: '#9CA3AF', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          <Eye size={13} color="#A3E635" /> {ep.views}
-                        </span>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <div>
-                          <div style={{ fontSize: '0.7rem', color: '#6B7280', fontWeight: 700 }}>GUEST</div>
-                          <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#FFFFFF' }}>{ep.guest}</div>
+                      <img
+                        src={ep.thumbnail}
+                        alt={ep.title}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                      <div
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          background: 'linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.65) 100%)',
+                          padding: 12,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span
+                            style={{
+                              fontSize: '0.7rem',
+                              fontWeight: 800,
+                              color: '#050505',
+                              background: '#A3E635',
+                              padding: '3px 10px',
+                              borderRadius: 999,
+                            }}
+                          >
+                            {ep.number}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              color: '#FFFFFF',
+                              background: 'rgba(0,0,0,0.75)',
+                              padding: '3px 8px',
+                              borderRadius: 6,
+                            }}
+                          >
+                            {ep.duration}
+                          </span>
                         </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePlayToggle(ep);
-                          }}
-                          aria-label={`Play ${ep.title}`}
-                          style={{
-                            width: 38,
-                            height: 38,
-                            borderRadius: '50%',
-                            background: '#A3E635',
-                            color: '#050505',
-                            border: 'none',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {playingEpisode?.id === ep.id && isPlaying ? (
-                            <Pause size={15} fill="#050505" />
-                          ) : (
-                            <Play size={15} fill="#050505" />
-                          )}
-                        </button>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                          <span
+                            style={{
+                              width: 40,
+                              height: 40,
+                              borderRadius: '50%',
+                              background: '#A3E635',
+                              color: '#050505',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              boxShadow: '0 0 20px rgba(163, 230, 53, 0.5)',
+                            }}
+                          >
+                            <Play size={16} fill="#050505" />
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -919,7 +959,7 @@ export default function App() {
               {CLIPS.map((clip) => (
                 <a
                   key={clip.id}
-                  href={YOUTUBE_CHANNEL_URL}
+                  href={clip.url}
                   target="_blank"
                   rel="noreferrer"
                   className="lux-card"
@@ -940,14 +980,14 @@ export default function App() {
                         background: 'rgba(0,0,0,0.55)',
                         padding: '4px 10px',
                         borderRadius: 999,
-                        fontSize: '0.72rem',
+                        fontSize: '0.7rem',
                         fontWeight: 700,
                         color: '#A3E635',
                       }}
                     >
-                      {clip.episodeRef}
+                      {clip.tag}
                     </span>
-                    <span style={{ fontSize: '0.75rem', color: '#D1D5DB', fontWeight: 600 }}>{clip.duration}</span>
+                    <span style={{ fontSize: '0.72rem', color: '#D1D5DB', fontWeight: 600 }}>FB REEL</span>
                   </div>
 
                   <div
@@ -969,9 +1009,9 @@ export default function App() {
 
                   <div>
                     <div style={{ fontSize: '0.74rem', color: '#A3E635', fontWeight: 700, marginBottom: 4 }}>
-                      {clip.views} SHORTS VIEWS
+                      {clip.views}
                     </div>
-                    <h3 style={{ fontSize: '1.02rem', lineHeight: 1.35 }}>{clip.title}</h3>
+                    <h3 style={{ fontSize: '0.98rem', lineHeight: 1.4 }}>{clip.title}</h3>
                   </div>
                 </a>
               ))}
