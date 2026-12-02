@@ -88,8 +88,11 @@ export default function Navbar({ lang, setLang, t }) {
           <a href="#episodes" className="nav-link">
             {t.nav.episodes}
           </a>
-          <a href="#journal" className="nav-link">
-            {t.nav.journal}
+          <a href="#clips" className="nav-link">
+            {t.nav.clips || 'Reels'}
+          </a>
+          <a href="#research-agent" className="nav-link">
+            {t.nav.agent || 'AI Agent'}
           </a>
           <a href="#playbooks" className="nav-link">
             {t.nav.playbooks}
@@ -171,8 +174,11 @@ export default function Navbar({ lang, setLang, t }) {
           <a href="#episodes" onClick={() => setMobileOpen(false)} className="nav-link">
             {t.nav.episodes}
           </a>
-          <a href="#journal" onClick={() => setMobileOpen(false)} className="nav-link">
-            {t.nav.journal}
+          <a href="#clips" onClick={() => setMobileOpen(false)} className="nav-link">
+            {t.nav.clips || 'Reels'}
+          </a>
+          <a href="#research-agent" onClick={() => setMobileOpen(false)} className="nav-link">
+            {t.nav.agent || 'AI Agent'}
           </a>
           <a href="#playbooks" onClick={() => setMobileOpen(false)} className="nav-link">
             {t.nav.playbooks}

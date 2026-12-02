@@ -1,17 +1,14 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Play,
-  Pause,
   Search,
   ExternalLink,
   BookOpen,
-  Mic,
   Video,
   Radio,
   Globe,
   ArrowUpRight,
   Clock,
-  Eye,
   X,
   ChevronLeft,
   ChevronRight,
@@ -152,20 +149,28 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedEpisode, setSelectedEpisode] = useState(null);
-  const [playingEpisode, setPlayingEpisode] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
 
   // Playbook modal
   const [activePlaybook, setActivePlaybook] = useState(null);
 
+  useEffect(() => {
+    if (!activePlaybook) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActivePlaybook(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activePlaybook]);
+
   // Collaborate form
   const [formTab, setFormTab] = useState('guest');
-  const [formData, setFormData] = useState({ name: '', target: '', reason: '' });
+  const [formData, setFormData] = useState({ name: '', contact: '', target: '', reason: '' });
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const featuredSlides = [
     EPISODES.slice(0, 3),
     EPISODES.slice(3, 6),
+    [EPISODES[6], EPISODES[0], EPISODES[1]],
   ];
 
   const filteredEpisodes = useMemo(() => {
@@ -183,20 +188,11 @@ export default function App() {
     });
   }, [searchQuery, selectedCategory]);
 
-  const handlePlayToggle = (episode) => {
-    if (playingEpisode?.id === episode.id) {
-      setIsPlaying(!isPlaying);
-    } else {
-      setPlayingEpisode(episode);
-      setIsPlaying(true);
-    }
-  };
-
   const handleGuestSubmit = (e) => {
     e.preventDefault();
     if (!formData.name || !formData.target) return;
     setFormSubmitted(true);
-    setFormData({ name: '', target: '', reason: '' });
+    setFormData({ name: '', contact: '', target: '', reason: '' });
     setTimeout(() => setFormSubmitted(false), 5000);
   };
 
@@ -296,18 +292,18 @@ export default function App() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                 <span className="eyebrow" style={{ fontSize: '0.7rem' }}>
-                  STUDIO LINEUP • SLIDE {heroSlide + 1} / 2
+                  STUDIO LINEUP • SLIDE {heroSlide + 1} / {featuredSlides.length}
                 </span>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button
-                    onClick={() => setHeroSlide((s) => (s === 0 ? 1 : 0))}
+                    onClick={() => setHeroSlide((s) => (s === 0 ? featuredSlides.length - 1 : s - 1))}
                     aria-label="Previous lineup"
                     style={circleBtnStyle}
                   >
                     <ChevronLeft size={16} />
                   </button>
                   <button
-                    onClick={() => setHeroSlide((s) => (s === 1 ? 0 : 1))}
+                    onClick={() => setHeroSlide((s) => (s === featuredSlides.length - 1 ? 0 : s + 1))}
                     aria-label="Next lineup"
                     style={circleBtnStyle}
                   >
@@ -557,11 +553,11 @@ export default function App() {
                 <div className="eyebrow" style={{ fontSize: '0.72rem', marginBottom: 16 }}>
                   PLATFORM PERFORMANCE
                 </div>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+                <table style={{ width: '100%', minWidth: 420, borderCollapse: 'collapse', fontSize: '0.86rem' }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', color: '#6B7280', textAlign: 'left', fontSize: '0.72rem' }}>
-                      <th style={{ paddingBottom: 10 }}>PLATFORM</th>
-                      <th style={{ paddingBottom: 10 }}>FORMAT</th>
+                      <th style={{ paddingBottom: 10, paddingRight: 16 }}>PLATFORM</th>
+                      <th style={{ paddingBottom: 10, paddingRight: 16 }}>FORMAT</th>
                       <th style={{ paddingBottom: 10 }}>HIGHLIGHT</th>
                     </tr>
                   </thead>
@@ -573,7 +569,7 @@ export default function App() {
                       { name: 'Audio & Notes', format: 'Takeaways', highlight: 'Actionable Playbooks', href: '#playbooks' },
                     ].map((row) => (
                       <tr key={row.name} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                        <td style={{ padding: '12px 0', fontWeight: 700, color: '#FFFFFF' }}>
+                        <td style={{ padding: '12px 16px 12px 0', fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap' }}>
                           <a
                             href={row.href}
                             target={row.href.startsWith('http') ? '_blank' : undefined}
@@ -583,8 +579,8 @@ export default function App() {
                             {row.name}
                           </a>
                         </td>
-                        <td style={{ padding: '12px 0', color: '#9CA3AF' }}>{row.format}</td>
-                        <td style={{ padding: '12px 0', color: '#D1D5DB' }}>{row.highlight}</td>
+                        <td style={{ padding: '12px 16px 12px 0', color: '#9CA3AF', whiteSpace: 'nowrap' }}>{row.format}</td>
+                        <td style={{ padding: '12px 0', color: '#D1D5DB', whiteSpace: 'nowrap' }}>{row.highlight}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -608,14 +604,24 @@ export default function App() {
               <div style={{ display: 'flex', gap: 10 }}>
                 <button
                   onClick={() => setJourneyIdx((i) => Math.max(0, i - 1))}
-                  style={circleBtnStyle}
+                  disabled={journeyIdx === 0}
+                  style={{
+                    ...circleBtnStyle,
+                    opacity: journeyIdx === 0 ? 0.35 : 1,
+                    cursor: journeyIdx === 0 ? 'not-allowed' : 'pointer',
+                  }}
                   aria-label="Previous milestone"
                 >
                   <ChevronLeft size={18} />
                 </button>
                 <button
-                  onClick={() => setJourneyIdx((i) => Math.min(JOURNEY_MILESTONES.length - 1, i + 1))}
-                  style={circleBtnStyle}
+                  onClick={() => setJourneyIdx((i) => Math.min(JOURNEY_MILESTONES.length - 3, i + 1))}
+                  disabled={journeyIdx >= JOURNEY_MILESTONES.length - 3}
+                  style={{
+                    ...circleBtnStyle,
+                    opacity: journeyIdx >= JOURNEY_MILESTONES.length - 3 ? 0.35 : 1,
+                    cursor: journeyIdx >= JOURNEY_MILESTONES.length - 3 ? 'not-allowed' : 'pointer',
+                  }}
                   aria-label="Next milestone"
                 >
                   <ChevronRight size={18} />
@@ -678,7 +684,10 @@ export default function App() {
                     return (
                       <button
                         key={ch.id}
-                        onClick={() => setOriginStep(idx)}
+                        onClick={() => {
+                          setOriginStep(idx);
+                          document.getElementById(`origin-ch-${ch.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }}
                         style={{
                           textAlign: 'left',
                           background: 'transparent',
@@ -706,6 +715,7 @@ export default function App() {
                 {ORIGIN_CHAPTERS.map((ch, idx) => (
                   <div
                     key={ch.id}
+                    id={`origin-ch-${ch.id}`}
                     onMouseEnter={() => setOriginStep(idx)}
                     className="lux-card"
                     style={{
@@ -823,6 +833,20 @@ export default function App() {
               })}
             </div>
 
+            {filteredEpisodes.length === 0 ? (
+              <div className="lux-card" style={{ padding: 48, textAlign: 'center', color: '#9CA3AF' }}>
+                <p style={{ marginBottom: 16, fontSize: '1rem' }}>{t.vault.noResults}</p>
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('All');
+                  }}
+                  className="btn-outline"
+                >
+                  Reset Search & Filters
+                </button>
+              </div>
+            ) : (
             <div className="grid-3">
               {filteredEpisodes.map((ep) => (
                 <article
@@ -943,6 +967,7 @@ export default function App() {
                 </article>
               ))}
             </div>
+            )}
           </div>
         </section>
 
@@ -1192,22 +1217,53 @@ export default function App() {
                         style={inputStyle}
                       />
                       <input
+                        type="email"
+                        required
+                        placeholder={lang === 'bn' ? 'আপনার ইমেইল (যোগাযোগের জন্য)' : 'Your Email (for follow-up)'}
+                        value={formData.contact}
+                        onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
+                        style={inputStyle}
+                      />
+                      <input
                         type="text"
                         required
-                        placeholder={t.guest.guestLabel}
+                        placeholder={
+                          formTab === 'guest'
+                            ? lang === 'bn'
+                              ? 'অতিথির নাম ও পরিচয়'
+                              : 'Guest Name & Role'
+                            : lang === 'bn'
+                              ? 'ব্র্যান্ড বা কোম্পানির নাম'
+                              : 'Brand / Company Name'
+                        }
                         value={formData.target}
                         onChange={(e) => setFormData({ ...formData, target: e.target.value })}
                         style={inputStyle}
                       />
                       <textarea
                         rows={3}
-                        placeholder={t.guest.topicLabel}
+                        placeholder={
+                          formTab === 'guest'
+                            ? lang === 'bn'
+                              ? 'কেন তাকে আমন্ত্রণ জানানো উচিত?'
+                              : 'Why should we invite them to dotcast?'
+                            : lang === 'bn'
+                              ? 'স্পনসরশিপ বা কোলাবোরেশন আইডিয়া'
+                              : 'Describe your partnership or sponsorship idea'
+                        }
                         value={formData.reason}
                         onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                         style={{ ...inputStyle, resize: 'vertical' }}
                       />
                       <button type="submit" className="btn-lime" style={{ width: '100%' }}>
-                        <Send size={15} /> {t.guest.submitBtn}
+                        <Send size={15} />{' '}
+                        {formTab === 'guest'
+                          ? lang === 'bn'
+                            ? 'অতিথি প্রস্তাব পাঠান'
+                            : 'Submit Guest Nomination'
+                          : lang === 'bn'
+                            ? 'পার্টনারশিপ প্রস্তাব পাঠান'
+                            : 'Send Partnership Inquiry'}
                       </button>
                     </form>
                   )}
@@ -1252,17 +1308,17 @@ export default function App() {
             >
               – DOTCAST STUDIO
             </div>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 20, fontSize: '0.84rem' }}>
-              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '12px 20px', fontSize: '0.84rem' }}>
+              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" style={{ color: '#9CA3AF', textDecoration: 'none', whiteSpace: 'nowrap' }}>
                 YouTube ↗
               </a>
-              <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noreferrer" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+              <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noreferrer" style={{ color: '#9CA3AF', textDecoration: 'none', whiteSpace: 'nowrap' }}>
                 Facebook ↗
               </a>
-              <a href="#episodes" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+              <a href="#episodes" style={{ color: '#9CA3AF', textDecoration: 'none', whiteSpace: 'nowrap' }}>
                 Episodes
               </a>
-              <a href="#research-agent" style={{ color: '#9CA3AF', textDecoration: 'none' }}>
+              <a href="#research-agent" style={{ color: '#9CA3AF', textDecoration: 'none', whiteSpace: 'nowrap' }}>
                 Research Agent
               </a>
             </div>
@@ -1274,8 +1330,6 @@ export default function App() {
       <EpisodeModal
         episode={selectedEpisode}
         onClose={() => setSelectedEpisode(null)}
-        onPlayChange={handlePlayToggle}
-        isPlayingGlobal={playingEpisode?.id === selectedEpisode?.id && isPlaying}
         lang={lang}
       />
 
@@ -1298,10 +1352,11 @@ export default function App() {
           <div
             onClick={(e) => e.stopPropagation()}
             className="lux-card"
-            style={{ width: '100%', maxWidth: 540, padding: 28, position: 'relative', background: '#0a0a0a' }}
+            style={{ width: '100%', maxWidth: 560, padding: 28, position: 'relative', background: '#0a0a0a' }}
           >
             <button
               onClick={() => setActivePlaybook(null)}
+              aria-label="Close modal"
               style={{
                 position: 'absolute',
                 top: 18,
@@ -1320,6 +1375,28 @@ export default function App() {
             >
               <X size={16} />
             </button>
+
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16, paddingRight: 40, flexWrap: 'wrap' }}>
+              {PLAYBOOKS.map((pb, idx) => (
+                <button
+                  key={pb.id}
+                  onClick={() => setActivePlaybook(pb)}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: 999,
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    background: activePlaybook.id === pb.id ? '#A3E635' : 'rgba(255,255,255,0.08)',
+                    color: activePlaybook.id === pb.id ? '#050505' : '#D1D5DB',
+                  }}
+                >
+                  Guide 0{idx + 1}: {pb.tag}
+                </button>
+              ))}
+            </div>
+
             <span style={{ color: '#A3E635', fontSize: '0.75rem', fontWeight: 800 }}>
               {activePlaybook.tag} • {activePlaybook.pages}
             </span>
@@ -1346,103 +1423,6 @@ export default function App() {
             <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="btn-lime" style={{ width: '100%' }}>
               Watch Related Episodes on YouTube <ExternalLink size={15} />
             </a>
-          </div>
-        </div>
-      )}
-
-      {/* PERSISTENT BOTTOM MINI-PLAYER */}
-      {playingEpisode && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: 16,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: 'calc(100% - 32px)',
-            maxWidth: 720,
-            zIndex: 90,
-            background: 'rgba(10, 10, 10, 0.94)',
-            backdropFilter: 'blur(18px)',
-            border: '1px solid rgba(163, 230, 53, 0.4)',
-            borderRadius: 16,
-            padding: '12px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 14,
-            boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
-          }}
-        >
-          <div
-            onClick={() => setSelectedEpisode(playingEpisode)}
-            style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', overflow: 'hidden' }}
-          >
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: '#A3E635',
-                color: '#050505',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Mic size={18} />
-            </div>
-            <div style={{ overflow: 'hidden' }}>
-              <div
-                style={{
-                  fontSize: '0.86rem',
-                  fontWeight: 700,
-                  color: '#FFFFFF',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {playingEpisode.number}: {playingEpisode.title}
-              </div>
-              <div style={{ fontSize: '0.76rem', color: '#A3E635' }}>{playingEpisode.guest}</div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-            <button
-              onClick={() => setIsPlaying(!isPlaying)}
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: '50%',
-                background: '#A3E635',
-                color: '#050505',
-                border: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              {isPlaying ? <Pause size={16} fill="#050505" /> : <Play size={16} fill="#050505" />}
-            </button>
-            <button
-              onClick={() => {
-                setPlayingEpisode(null);
-                setIsPlaying(false);
-              }}
-              aria-label="Close mini player"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#9CA3AF',
-                cursor: 'pointer',
-                padding: 4,
-              }}
-            >
-              <X size={16} />
-            </button>
           </div>
         </div>
       )}

@@ -255,7 +255,7 @@ export default function ResearchAgent({ lang }) {
                       }}
                     >
                       <div style={{ color: '#A3E635', fontWeight: 700, marginBottom: 10 }}>
-                        ▶ PRODUCER DOSSIER GENERATED:
+                        ▶ PRODUCER DOSSIER GENERATED FOR: “{prompt}”
                       </div>
                       <div className="grid-2" style={{ gap: 14, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                         <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 12 }}>
@@ -263,7 +263,7 @@ export default function ResearchAgent({ lang }) {
                             01 • CONTRARIAN ANGLE
                           </div>
                           <div style={{ fontSize: '0.86rem', color: '#D1D5DB' }}>
-                            Why profitability from Day 1 beats raising hype-driven seed rounds in emerging markets.
+                            Challenge the mainstream narrative around “{prompt.slice(0, 48)}{prompt.length > 48 ? '...' : ''}” by asking what conventional advice fails in practice.
                           </div>
                         </div>
                         <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 12 }}>
@@ -271,7 +271,23 @@ export default function ResearchAgent({ lang }) {
                             02 • UNASKED STUDIO QUESTION
                           </div>
                           <div style={{ fontSize: '0.86rem', color: '#D1D5DB' }}>
-                            “What was the exact week you almost shut everything down—and what stopped you from quitting?”
+                            “What was the exact moment you realized the standard playbook for {prompt.split(' ').slice(0, 4).join(' ')} was broken?”
+                          </div>
+                        </div>
+                        <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 12 }}>
+                          <div style={{ color: '#A3E635', fontSize: '0.74rem', fontWeight: 700, marginBottom: 4 }}>
+                            03 • HARD NUMBERS & PROOF
+                          </div>
+                          <div style={{ fontSize: '0.86rem', color: '#D1D5DB' }}>
+                            Request concrete unit economics, timeline milestones, and first-principles trade-offs rather than broad motivation.
+                          </div>
+                        </div>
+                        <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 12 }}>
+                          <div style={{ color: '#A3E635', fontSize: '0.74rem', fontWeight: 700, marginBottom: 4 }}>
+                            04 • ACTIONABLE PLAYBOOK HOOK
+                          </div>
+                          <div style={{ fontSize: '0.86rem', color: '#D1D5DB' }}>
+                            Close with a 7-day execution checklist listeners can apply immediately after watching the episode.
                           </div>
                         </div>
                       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MessageSquarePlus, BadgeCheck, X, Send } from 'lucide-react';
 
 const INITIAL_NOTES = [
@@ -52,6 +52,15 @@ export default function CommunityWall({ lang }) {
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
   const [text, setText] = useState('');
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalOpen]);
 
   const handlePost = (e) => {
     e.preventDefault();
@@ -189,6 +198,7 @@ export default function CommunityWall({ lang }) {
           >
             <button
               onClick={() => setModalOpen(false)}
+              aria-label="Close modal"
               style={{
                 position: 'absolute',
                 top: 18,

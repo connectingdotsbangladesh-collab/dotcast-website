@@ -14,6 +14,12 @@ export default function EpisodeModal({ episode, onClose, lang }) {
   const [activeTab, setActiveTab] = useState('takeaways');
   const [copied, setCopied] = useState(false);
 
+  // Reset tab & copy state whenever switching to a different episode
+  useEffect(() => {
+    setActiveTab('takeaways');
+    setCopied(false);
+  }, [episode?.id]);
+
   useEffect(() => {
     if (!episode) return;
     const handleKey = (e) => {
@@ -25,10 +31,24 @@ export default function EpisodeModal({ episode, onClose, lang }) {
 
   if (!episode) return null;
 
-  const copyQuote = () => {
-    navigator.clipboard?.writeText(`"${episode.quote}" — dotcast (${episode.number})`);
+  const copyQuote = async () => {
+    const quoteText = `"${episode.quote}" — dotcast (${episode.number})`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(quoteText);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = quoteText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    } catch {
+      // Clipboard API may be blocked in some contexts; still provide visual feedback
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 2200);
   };
 
   return (
@@ -55,7 +75,8 @@ export default function EpisodeModal({ episode, onClose, lang }) {
           maxWidth: 900,
           maxHeight: '92vh',
           overflowY: 'auto',
-          padding: 28,
+          overflowX: 'hidden',
+          padding: 'clamp(18px, 3vw, 28px)',
           position: 'relative',
           background: '#0a0a0a',
           border: '1px solid rgba(163, 230, 53, 0.35)',
@@ -66,9 +87,9 @@ export default function EpisodeModal({ episode, onClose, lang }) {
           aria-label="Close modal"
           style={{
             position: 'absolute',
-            top: 20,
-            right: 20,
-            background: 'rgba(255,255,255,0.08)',
+            top: 16,
+            right: 16,
+            background: 'rgba(255,255,255,0.1)',
             border: 'none',
             color: '#FFFFFF',
             width: 36,
@@ -78,12 +99,23 @@ export default function EpisodeModal({ episode, onClose, lang }) {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
+            zIndex: 2,
           }}
         >
           <X size={18} />
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+        {/* Header Badges (paddingRight prevents overlap with Close button on 390px mobile) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            marginBottom: 10,
+            flexWrap: 'wrap',
+            paddingRight: 46,
+          }}
+        >
           <span
             style={{
               background: '#A3E635',
@@ -101,7 +133,7 @@ export default function EpisodeModal({ episode, onClose, lang }) {
           <span style={{ color: '#9CA3AF', fontSize: '0.82rem' }}>{episode.duration}</span>
         </div>
 
-        <h2 style={{ fontSize: 'clamp(1.25rem, 2.5vw, 1.65rem)', lineHeight: 1.3, marginBottom: 16, paddingRight: 38 }}>
+        <h2 style={{ fontSize: 'clamp(1.2rem, 2.5vw, 1.65rem)', lineHeight: 1.3, marginBottom: 16, paddingRight: 38 }}>
           {lang === 'bn' ? episode.titleBn : episode.title}
         </h2>
 
@@ -155,8 +187,17 @@ export default function EpisodeModal({ episode, onClose, lang }) {
           </a>
         </div>
 
-        {/* Tabs */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: 12 }}>
+        {/* Tabs (flexWrap prevents clipping on narrow 390px mobile screens) */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 8,
+            marginBottom: 16,
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            paddingBottom: 12,
+          }}
+        >
           {[
             { id: 'takeaways', label: 'Key Takeaways', icon: Sparkles },
             { id: 'chapters', label: 'Chapters', icon: Clock },
@@ -176,7 +217,7 @@ export default function EpisodeModal({ episode, onClose, lang }) {
                   borderRadius: 999,
                   border: 'none',
                   cursor: 'pointer',
-                  fontSize: '0.85rem',
+                  fontSize: '0.84rem',
                   fontWeight: 600,
                   background: active ? 'rgba(163, 230, 53, 0.18)' : 'transparent',
                   color: active ? '#A3E635' : '#9CA3AF',

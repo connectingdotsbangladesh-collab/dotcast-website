@@ -6,7 +6,8 @@ export const TRANSLATIONS = {
     nav: {
       episodes: 'Episodes',
       about: 'Origin Story',
-      journal: 'Journal',
+      clips: 'Reels',
+      agent: 'AI Agent',
       playbooks: 'Playbooks',
       suggest: 'Collaborate',
       watchYt: 'Watch on YouTube',
@@ -68,7 +69,8 @@ export const TRANSLATIONS = {
     nav: {
       episodes: 'ভিডিও এপিসোড',
       about: 'গল্প',
-      journal: 'জার্নাল',
+      clips: 'রিলস',
+      agent: 'এআই এজেন্ট',
       playbooks: 'প্লেবুক',
       suggest: 'কোলাবোরেট',
       watchYt: 'ইউটিউবে দেখুন',
